@@ -36,24 +36,36 @@ function isNewerVersion(a, b) {
 // URL del asset de la última release para descargar directamente desde la app
 let updateDownloadUrl = null;
 
-// dado el listado de assets de una release de GitHub, busca el que corresponde
-// al sistema operativo actual, replicando el criterio usado en
-// .github/scripts/update-download-page.js (en Windows hay dos .exe: el
-// instalable "Setup" y el portable; siempre queremos el instalable)
-function findPlatformAsset(assets) {
+// true si la actualización es un AppImage, que se sustituye y reinicia en vez de instalarse
+let updateIsAppImage = false;
+
+/**
+ * Dado el listado de assets de una release de GitHub, busca el que corresponde
+ * a esta instalación. Los nombres los fija artifactName en package.json:
+ * - Windows: el instalable "FSPrinter-Setup.exe" (no el portable).
+ * - Mac: "FSPrinter-mac-<arch>.dmg", con la arquitectura del equipo (arm64 o x64).
+ * - Linux: "FSPrinter-linux.<ext>", con el mismo formato con el que se instaló
+ *   (AppImage, deb o rpm).
+ *
+ * @param {Array<{name: string, browser_download_url: string}>} assets assets de la release
+ * @param {{platform: string, arch: string, linuxPackage: ?string}} target instalación actual (get-update-target)
+ * @returns {?string} URL de descarga, o null si la release no tiene un binario para esta instalación
+ */
+function findPlatformAsset(assets, target) {
   let ext;
   let mustInclude;
 
-  switch (process.platform) {
+  switch (target.platform) {
     case 'win32':
       ext = '.exe';
       mustInclude = 'setup';
       break;
     case 'darwin':
       ext = '.dmg';
+      mustInclude = '-' + target.arch + '.';
       break;
     default:
-      ext = '.appimage';
+      ext = '.' + (target.linuxPackage || 'appimage');
       break;
   }
 
@@ -77,7 +89,9 @@ async function checkForAppUpdate() {
     const latestVersion = String(res.data.tag_name || '').replace(/^v/i, '');
 
     if (latestVersion && isNewerVersion(latestVersion, appVersion)) {
-      updateDownloadUrl = findPlatformAsset(res.data.assets || []);
+      const target = await ipcRenderer.invoke('get-update-target');
+      updateDownloadUrl = findPlatformAsset(res.data.assets || [], target);
+      updateIsAppImage = !!updateDownloadUrl && updateDownloadUrl.toLowerCase().endsWith('.appimage');
       document.getElementById('update_banner').classList.remove('d-none');
     }
   } catch (err) {
@@ -109,7 +123,9 @@ async function downloadAppUpdate() {
 
   try {
     await ipcRenderer.invoke('download-update', updateDownloadUrl);
-    setDownloadProgress(100, 'Descarga completada. Abriendo instalador y cerrando la app…');
+    setDownloadProgress(100, updateIsAppImage
+      ? 'Descarga completada. Reiniciando con la nueva versión…'
+      : 'Descarga completada. Abriendo instalador y cerrando la app…');
   } catch (err) {
     console.error('Error al descargar la actualización:', err);
     setDownloadProgress(0, 'Error al descargar: ' + (err && err.message ? err.message : String(err)));

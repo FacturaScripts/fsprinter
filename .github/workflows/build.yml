@@ -104,59 +104,9 @@ jobs:
           fi
           gh release upload "$TAG" "${FILES[@]}" --clobber
 
-  update-download-page:
-    name: Actualizar URLs de descarga en tickets
-    needs: release
-    if: github.event_name == 'release' || inputs.tag != ''
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout fsprinter (script)
-        uses: actions/checkout@v6
-
-      - name: Checkout tickets
-        uses: actions/checkout@v6
-        with:
-          repository: FacturaScripts/tickets
-          token: ${{ secrets.TICKETS_PAT }}
-          path: tickets
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: '20'
-
-      - name: Reescribir URLs de descarga en el twig
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag || github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          gh release view "$TAG" -R "$GITHUB_REPOSITORY" \
-            --json assets --jq '.assets[].name' > assets.txt
-          echo "Assets de la release:"
-          cat assets.txt
-          node .github/scripts/update-download-page.js \
-            "$TAG" assets.txt tickets/View/Tab/DownloadPrinterApp.html.twig
-
-      - name: Crear rama, commit y PR en tickets
-        env:
-          GH_TOKEN: ${{ secrets.TICKETS_PAT }}
-          TAG: ${{ inputs.tag || github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          cd tickets
-          if git diff --quiet; then
-            echo "El twig no ha cambiado; no se crea PR."
-            exit 0
+          # Publicar la release si se creó como borrador (release.yml), ahora que
+          # ya tiene los binarios y los enlaces releases/latest/download funcionan
+          if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" = "true" ]; then
+            echo "Publicando la release $TAG"
+            gh release edit "$TAG" --draft=false
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          BRANCH="update-fsprinter-$TAG"
-          git checkout -B "$BRANCH"
-          git add View/Tab/DownloadPrinterApp.html.twig
-          git commit -m "Actualiza URLs de descarga de FSPrinter a $TAG"
-          git push -f -u origin "$BRANCH"
-          gh pr create -R FacturaScripts/tickets --base main --head "$BRANCH" \
-            --title "Actualiza URLs de descarga de FSPrinter a $TAG" \
-            --body "Actualización automática de las URLs de descarga en DownloadPrinterApp tras publicar la release $TAG de fsprinter." \
-            || echo "Ya existe un PR para la rama $BRANCH."

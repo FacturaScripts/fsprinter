@@ -20,7 +20,10 @@ jobs:
         id: ver
         run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Crear release con notas generadas
+      # Se crea como borrador para que releases/latest (enlaces fijos de descarga
+      # y aviso de nueva versión de la app) no apunte a una release sin binarios;
+      # build.yml la publica cuando ya los tiene adjuntos.
+      - name: Crear release en borrador con notas generadas
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -28,13 +31,12 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "La release $TAG ya existe, se reutiliza."
           else
-            gh release create "$TAG" --title "$TAG" --generate-notes --target "$GITHUB_SHA"
+            gh release create "$TAG" --title "$TAG" --generate-notes --target "$GITHUB_SHA" --draft
           fi
 
   build:
     name: Compilar y publicar
     needs: create-release
     uses: ./.github/workflows/build.yml
-    secrets: inherit
     with:
       tag: ${{ needs.create-release.outputs.tag }}

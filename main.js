@@ -247,6 +247,76 @@ ipcMain.handle('settings-unset', async () => {
 
 ipcMain.handle('get-app-version', () => app.getVersion())
 
+/**
+ * Detecta cómo se instaló la app en Linux, para que la actualización descargue
+ * el mismo formato: AppImage (define la variable APPIMAGE), paquete .deb
+ * (registrado en dpkg) o paquete .rpm (registrado en rpm). Si no se puede
+ * determinar, se usa el AppImage, que funciona en cualquier distribución.
+ *
+ * @returns {Promise<string>} 'appimage', 'deb' o 'rpm'
+ */
+async function detectLinuxPackage() {
+  if (process.env.APPIMAGE) {
+    return 'appimage';
+  }
+
+  const run = (cmd, args) => new Promise((resolve) => {
+    execFile(cmd, args, (err, stdout) => resolve(err ? null : String(stdout)));
+  });
+
+  const dpkgStatus = await run('dpkg-query', ['-W', '-f=${Status}', 'fsprinter']);
+  if (dpkgStatus && dpkgStatus.includes('install ok installed')) {
+    return 'deb';
+  }
+
+  if (await run('rpm', ['-q', 'fsprinter']) !== null) {
+    return 'rpm';
+  }
+
+  return 'appimage';
+}
+
+// devuelve qué binario de actualización corresponde a esta instalación: el
+// sistema, la arquitectura (en un Mac Apple Silicon que ejecuta la versión Intel
+// bajo Rosetta se prefiere la nativa arm64) y, en Linux, el formato instalado
+ipcMain.handle('get-update-target', async () => ({
+  platform: process.platform,
+  arch: app.runningUnderARM64Translation ? 'arm64' : process.arch,
+  linuxPackage: process.platform === 'linux' ? await detectLinuxPackage() : null
+}))
+
+/**
+ * Instala un AppImage descargado: le da permisos de ejecución y, si la app se
+ * está ejecutando desde otro AppImage, lo sustituye por el nuevo (copia y
+ * renombrado atómico, que es seguro aunque el antiguo siga en uso) para que los
+ * accesos directos existentes abran la nueva versión.
+ *
+ * @param {string} downloadedPath ruta del AppImage descargado
+ * @returns {string} ruta del AppImage que hay que arrancar
+ */
+function installAppImage(downloadedPath) {
+  fs.chmodSync(downloadedPath, 0o755);
+
+  const currentPath = process.env.APPIMAGE;
+  if (!currentPath || path.resolve(currentPath) === path.resolve(downloadedPath)) {
+    return downloadedPath;
+  }
+
+  const tmpPath = currentPath + '.new';
+  try {
+    fs.copyFileSync(downloadedPath, tmpPath);
+    fs.chmodSync(tmpPath, 0o755);
+    fs.renameSync(tmpPath, currentPath);
+    fs.unlinkSync(downloadedPath);
+    return currentPath;
+  } catch (err) {
+    // sin permisos en la carpeta del AppImage actual: se arranca el descargado
+    console.error('No se pudo sustituir el AppImage en uso:', err);
+    fs.rmSync(tmpPath, { force: true });
+    return downloadedPath;
+  }
+}
+
 // descarga el instalador de una nueva versión a la carpeta de Descargas,
 // notificando el progreso al renderer, y lo abre automáticamente al terminar
 ipcMain.handle('download-update', async (event, downloadUrl) => {
@@ -264,6 +334,11 @@ ipcMain.handle('download-update', async (event, downloadUrl) => {
   const fileName = path.basename(parsedUrl.pathname);
   const destPath = path.join(app.getPath('downloads'), fileName);
 
+  // se descarga a un fichero temporal y se renombra al terminar, para no abrir
+  // nunca una descarga a medias ni pisar el fichero en uso (los nombres de los
+  // binarios son fijos, así que el AppImage en ejecución puede estar en destPath)
+  const partPath = destPath + '.part';
+
   const response = await fetch(downloadUrl);
   if (!response.ok || !response.body) {
     throw new Error('No se pudo descargar el fichero (' + response.status + ')');
@@ -272,7 +347,7 @@ ipcMain.handle('download-update', async (event, downloadUrl) => {
   const totalBytes = parseInt(response.headers.get('content-length') || '0', 10);
   let receivedBytes = 0;
 
-  const fileStream = fs.createWriteStream(destPath);
+  const fileStream = fs.createWriteStream(partPath);
   const reader = response.body.getReader();
 
   try {
@@ -297,6 +372,18 @@ ipcMain.handle('download-update', async (event, downloadUrl) => {
     fileStream.on('finish', resolve);
     fileStream.on('error', reject);
   });
+
+  fs.renameSync(partPath, destPath);
+
+  // un AppImage no se instala: se sustituye y se reinicia la app con la nueva versión
+  if (destPath.toLowerCase().endsWith('.appimage')) {
+    const appImagePath = installAppImage(destPath);
+    setTimeout(() => {
+      app.relaunch({ execPath: appImagePath, args: [] });
+      app.quit();
+    }, 2000);
+    return appImagePath;
+  }
 
   const openError = await shell.openPath(destPath);
   if (openError) {

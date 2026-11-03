@@ -1,6 +1,6 @@
 {
   "name": "fsprinter",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Electron app to connect printers to FacturaScripts and factura.city",
   "main": "main.js",
   "scripts": {
@@ -50,17 +50,45 @@
       ],
       "category": "Office"
     },
+    "deb": {
+      "artifactName": "FSPrinter-linux.${ext}"
+    },
+    "rpm": {
+      "artifactName": "FSPrinter-linux.${ext}"
+    },
+    "appImage": {
+      "artifactName": "FSPrinter-linux.${ext}"
+    },
     "win": {
       "target": [
         "nsis",
         "portable"
       ]
     },
+    "nsis": {
+      "artifactName": "FSPrinter-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "FSPrinter-Portable.${ext}"
+    },
     "mac": {
       "target": [
-        "dmg",
-        "zip"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
+      "artifactName": "FSPrinter-mac-${arch}.${ext}",
       "category": "public.app-category.productivity",
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
