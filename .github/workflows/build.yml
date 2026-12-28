@@ -39,9 +39,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # el más antiguo disponible: lo compilado aquí funciona en
+          # distribuciones posteriores, pero no al revés (glibc)
+          - os: ubuntu-22.04
             artifact: linux
-          - os: windows-latest
+          # Visual Studio 2026 (windows-latest) no compila los plugins que aún
+          # usan <experimental/coroutine>
+          - os: windows-2022
             artifact: windows
           - os: macos-latest
             artifact: macos

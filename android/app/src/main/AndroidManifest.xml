@@ -16,6 +16,10 @@
     <!-- Servicio en primer plano para imprimir con la pantalla apagada -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <!-- El tipo connectedDevice exige además un permiso de conexión. Este se
+         concede al instalar; con solo los de Bluetooth, que hay que aceptar,
+         el servicio no arrancaba para quien imprime por red. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>

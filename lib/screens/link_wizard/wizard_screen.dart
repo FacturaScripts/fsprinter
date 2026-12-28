@@ -276,11 +276,18 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
               for (final transport in _transports)
                 ButtonSegment(
                   value: transport,
-                  label: Text(_transportLabel(l10n, transport)),
+                  label: Text(_transportLabel(l10n, transport),
+                      maxLines: 1, softWrap: false),
                   icon: Icon(_transportIcon(transport)),
                 ),
             ],
             selected: {_transport},
+            // Sin la marca de selección caben los textos en un móvil.
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 6)),
+            ),
             onSelectionChanged: (selection) {
               setState(() {
                 _transport = selection.first;
