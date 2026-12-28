@@ -1,0 +1,4 @@
+/* Nombre visible en Finder, el Dock y la barra de menús. El archivo sigue siendo
+   FSPrinter.app para que sustituya a la app de Electron. */
+"CFBundleDisplayName" = "FS Printer";
+"CFBundleName" = "FS Printer";

@@ -90,7 +90,7 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "FacturaScripts" "\0"
-            VALUE "FileDescription", "fsprinter" "\0"
+            VALUE "FileDescription", "FS Printer" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "fsprinter" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 FacturaScripts. All rights reserved." "\0"

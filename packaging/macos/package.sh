@@ -22,7 +22,7 @@ codesign --verify --deep --strict "$STAGE/FSPrinter.app"
 
 ditto -c -k --keepParent "$STAGE/FSPrinter.app" dist/FSPrinter-mac-arm64.zip
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname FSPrinter -srcfolder "$STAGE" -format UDZO -ov \
+hdiutil create -volname 'FS Printer' -srcfolder "$STAGE" -format UDZO -ov \
   dist/FSPrinter-mac-arm64.dmg
 
 cp dist/FSPrinter-mac-arm64.zip dist/FSPrinter-mac-intel-x64.zip

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=FSPrinter
+Name=FS Printer
 Comment=Imprime tickets y etiquetas de FacturaScripts
 Exec=fsprinter
 Icon=fsprinter

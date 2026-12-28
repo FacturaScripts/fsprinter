@@ -23,6 +23,12 @@ El escritorio se actualiza desde la propia app con las releases de GitHub. El m�
   limpios y ejecuta `tool/smoke/smoke.py`, que comprueba que cada ticket se imprime una vez y se confirma. No publica.
 - Android e iOS no se compilan en CI.
 
+### Nombre de la app
+
+De cara al usuario es siempre **FS Printer**, con espacio: ventana, Dock, menú Inicio y móviles. Los archivos y carpetas
+van sin espacio (`FSPrinter.app`, `Programs\FSPrinter`). En macOS el archivo no se puede renombrar, porque así sustituye
+a la app de Electron; el nombre visible sale de `macos/Runner/*.lproj/InfoPlist.strings`.
+
 ### Nombres de los instaladores
 
 Son siempre estos, se generen en un equipo o en GitHub. Los ponen los scripts de `packaging/`, que usan los dos: no se

@@ -4,12 +4,12 @@
 
 [Setup]
 AppId={{6F0B7C52-3C1E-4D0B-9B57-0C6C8E6B7A41}
-AppName=FSPrinter
+AppName=FS Printer
 AppVersion={#AppVersion}
 AppPublisher=FacturaScripts
 AppPublisherURL=https://facturascripts.com/fsprinter
 DefaultDirName={autopf}\FSPrinter
-DefaultGroupName=FSPrinter
+DefaultGroupName=FS Printer
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -30,8 +30,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Source: "..\..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{group}\FSPrinter"; Filename: "{app}\fsprinter.exe"
-Name: "{autodesktop}\FSPrinter"; Filename: "{app}\fsprinter.exe"
+Name: "{group}\FS Printer"; Filename: "{app}\fsprinter.exe"
+Name: "{autodesktop}\FS Printer"; Filename: "{app}\fsprinter.exe"
 
 [Run]
-Filename: "{app}\fsprinter.exe"; Description: "{cm:LaunchProgram,FSPrinter}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\fsprinter.exe"; Description: "{cm:LaunchProgram,FS Printer}"; Flags: nowait postinstall skipifsilent
