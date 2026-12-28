@@ -1,4 +1,4 @@
-package com.facturascripts.fsprinter
+package es.danielfg.fsprinter
 
 import io.flutter.embedding.android.FlutterActivity
 

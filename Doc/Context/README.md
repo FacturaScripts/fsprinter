@@ -35,3 +35,4 @@ Describe la rama `fsprinter-flutter` a 28 de diciembre de 2026, incluido el trab
 - [`0008-app-universal-de-mac-con-dos-nombres.md`](Decisiones/0008-app-universal-de-mac-con-dos-nombres.md): un binario, dos descargas.
 - [`0009-bloqueo-de-pull-entre-isolates.md`](Decisiones/0009-bloqueo-de-pull-entre-isolates.md): evita imprimir dos veces.
 - [`0010-impresoras-compartidas-por-ipp.md`](Decisiones/0010-impresoras-compartidas-por-ipp.md): usar desde el móvil la impresora USB de un ordenador.
+- [`0011-identificador-es-danielfg-fsprinter.md`](Decisiones/0011-identificador-es-danielfg-fsprinter.md): el mismo en las tiendas, Mac y Linux.

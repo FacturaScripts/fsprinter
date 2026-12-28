@@ -58,7 +58,7 @@
 
         <!-- Icono del aviso fijo del servicio: silueta en blanco -->
         <meta-data
-            android:name="com.facturascripts.fsprinter.NOTIFICATION_ICON"
+            android:name="es.danielfg.fsprinter.NOTIFICATION_ICON"
             android:resource="@drawable/ic_notification" />
 
         <!-- Servicio en primer plano de flutter_foreground_task con tipo

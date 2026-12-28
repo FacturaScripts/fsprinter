@@ -80,7 +80,7 @@ class AndroidService {
       notificationTitle: 'FS Printer activo',
       notificationText: 'Esperando trabajos de impresión',
       notificationIcon: const NotificationIcon(
-        metaDataName: 'com.facturascripts.fsprinter.NOTIFICATION_ICON',
+        metaDataName: 'es.danielfg.fsprinter.NOTIFICATION_ICON',
       ),
       callback: startForegroundCallback,
     );

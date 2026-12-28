@@ -109,7 +109,7 @@ def config_file():
     if sys.platform == 'win32':
         folder = pathlib.Path(os.environ['APPDATA'], 'FacturaScripts', 'fsprinter')
     else:
-        folder = pathlib.Path.home() / '.local/share/com.facturascripts.fsprinter'
+        folder = pathlib.Path.home() / '.local/share/es.danielfg.fsprinter'
     folder.mkdir(parents=True, exist_ok=True)
     return folder / 'shared_preferences.json'
 

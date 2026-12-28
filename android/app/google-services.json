@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:349907127356:android:e4cdb860376be4aa9cc739",
+        "mobilesdk_app_id": "1:349907127356:android:b6a0c0d8d46c28f39cc739",
         "android_client_info": {
-          "package_name": "com.facturascripts.fsprinter"
+          "package_name": "es.danielfg.fsprinter"
         }
       },
       "oauth_client": [],
