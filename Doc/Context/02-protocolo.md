@@ -13,6 +13,9 @@ Cabecera `Token` con la API key de la impresora (`lib/services/fs_api_client.dar
 | `PUT /api/3/ticketes/<id>` (`printed=1`) | Confirmar |
 | `PUT /api/3/ticketprinteres/<id>` (`lastactivity`, `linelen`) | Actividad. El plugin da la impresora por activa si es de hace menos de 600 s |
 
+Los listados se piden de 50 en 50 con `limit` y `offset` hasta la última página: 50 es el límite por defecto de la API y,
+sin paginar, no se encontraba una impresora que estuviera más allá.
+
 El heartbeat va cada 60 s y tras cada pull. El cuerpo del ticket son **bytes opacos** (`lib/models/ticket_job.dart`):
 con `base64` se decodifica; en texto se toma el byte bajo de cada carácter (`body.codeUnits`), como `'binary'` en
 Node, para no alterar los comandos ESC/POS (equivale a `51ad24a`). Solo se antepone `ESC @` si el vínculo tiene

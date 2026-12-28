@@ -54,6 +54,11 @@ void main() {
       expect(job.bodyBytes, [0x41, 0xAC, 0xF1]);
     });
 
+    test('acepta base64 partido en líneas y sin relleno', () {
+      final job = TicketJob(id: 1, body: 'SG9\nsYQ', base64: true);
+      expect(utf8.decode(job.bodyBytes), 'Hola');
+    });
+
     test('ignora espacios alrededor del base64', () {
       final job = TicketJob(id: 1, body: ' SG9sYQ== \n', base64: true);
       expect(utf8.decode(job.bodyBytes), 'Hola');

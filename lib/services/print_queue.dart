@@ -38,6 +38,19 @@ class PrintQueue {
 
   final Set<int> _inFlight = {};
 
+  /// Tickets con un contenido que no se puede decodificar, para apuntarlos una
+  /// sola vez en el historial aunque sigan pendientes.
+  final Set<int> _corrupt = {};
+
+  bool _cancelled = false;
+
+  /// Hay algún ticket imprimiéndose o confirmándose.
+  bool get isBusy => _inFlight.isNotEmpty;
+
+  /// Deja de aceptar tickets y de reintentar. El envío en curso termina y se
+  /// confirma, para que nadie vuelva a imprimirlo.
+  void cancel() => _cancelled = true;
+
   PrintQueue({
     required this.driver,
     required this.api,
@@ -54,7 +67,7 @@ class PrintQueue {
   /// Procesa un ticket. Devuelve true si quedó impreso (aunque la
   /// confirmación haya fallado).
   Future<bool> process(TicketJob job) async {
-    if (_inFlight.contains(job.id)) {
+    if (_cancelled || _inFlight.contains(job.id)) {
       return false;
     }
     _inFlight.add(job.id);
@@ -81,7 +94,17 @@ class PrintQueue {
   /// Imprime con reintentos. Devuelve el número de intento que tuvo éxito,
   /// o 0 si se agotaron todos.
   Future<int> _print(TicketJob job) async {
-    final body = job.bodyBytes;
+    final Uint8List body;
+    try {
+      body = job.bodyBytes;
+    } on FormatException catch (e) {
+      // No se marca como impreso, pero tampoco impide imprimir los siguientes.
+      if (_corrupt.add(job.id)) {
+        _log(job,
+            success: false, message: 'Contenido no válido: ${e.message}');
+      }
+      return 0;
+    }
     final bytes = sendInit
         ? Uint8List.fromList([..._escInit, ...body])
         : body;
@@ -96,6 +119,9 @@ class PrintQueue {
         lastError = e;
         if (attempt < maxAttempts) {
           await Future<void>.delayed(retryDelays[attempt - 1]);
+          if (_cancelled) {
+            return 0;
+          }
         }
       }
     }

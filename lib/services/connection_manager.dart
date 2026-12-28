@@ -6,6 +6,7 @@ import '../models/link_status.dart';
 import '../printing/printer_driver.dart';
 import 'channel_calculator.dart';
 import 'fs_api_client.dart';
+import 'isolate_lock.dart';
 import 'print_queue.dart';
 import 'unconfirmed_store.dart';
 import 'ws_listener.dart';
@@ -48,6 +49,9 @@ class ConnectionManager {
   bool _pulling = false;
   bool _pendingPull = false;
   bool _disposed = false;
+
+  /// [dispose] se llamó con un ticket a medias: cierra el cliente el pull.
+  bool _closeApiAfterPull = false;
 
   ConnectionManager({
     required this.config,
@@ -138,14 +142,26 @@ class ConnectionManager {
     try {
       do {
         _pendingPull = false;
-        await _pullOnce();
+        await lockFor(config.id).run(_pullOnce);
       } while (_pendingPull && !_disposed);
     } finally {
       _pulling = false;
+      if (_closeApiAfterPull) {
+        api.close();
+      }
     }
   }
 
+  /// Bloqueo de los pulls de un vínculo. Cubre desde pedir los tickets hasta
+  /// confirmarlos: si no, otro isolate, o el manager que sustituye a este al
+  /// editar el vínculo, imprimiría los que ya tuviera en su lista.
+  static IsolateLock lockFor(String linkId) =>
+      IsolateLock('fsprinter_pull_$linkId');
+
   Future<void> _pullOnce() async {
+    if (_disposed) {
+      return;
+    }
     try {
       _printerId ??= await api.fetchPrinterId();
       if (_printerId == null) {
@@ -229,6 +245,15 @@ class ConnectionManager {
     _heartbeatTimer?.cancel();
     await _wsSub?.cancel();
     await _ws?.dispose();
-    api.close();
+
+    final queue = _queue;
+    queue?.cancel();
+    if (queue != null && queue.isBusy) {
+      // Hay un ticket imprimiéndose: el cliente sigue abierto hasta que se
+      // confirme. No se espera aquí para no bloquear la interfaz.
+      _closeApiAfterPull = true;
+    } else {
+      api.close();
+    }
   }
 }

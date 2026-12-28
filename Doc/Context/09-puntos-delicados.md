@@ -35,19 +35,10 @@ Hoy el móvil depende de WebSocket y sondeo.
 En URLs locales el plugin calcula el canal con la API key de la **primera** impresora de la instalación y la app usa
 la del vínculo. Con varias impresoras en localhost las demás no coinciden (también en Electron) y necesitan sondeo.
 
-## Posibles duplicados
+## Bloqueo entre isolates sin probar en móvil
 
-Vistos leyendo el código, no reproducidos:
-
-- En Android, el pull del servicio (cada 15 min) y el del push corren en otro isolate, sin compartir bloqueos ni ids
-  en vuelo con la app abierta.
-- Editar, pausar o borrar un vínculo mientras imprime: `dispose` no espera al pull en marcha y cierra el cliente de
-  la API. El manager nuevo puede volver a imprimir ese ticket.
-
-## Un ticket que bloquea la cola
-
-Un cuerpo `base64` inválido lanza fuera de los reintentos (`print_queue.dart`, `job.bodyBytes`) y aborta el pull:
-los tickets posteriores no salen mientras ese siga pendiente.
+El bloqueo que evita duplicados ([0009](Decisiones/0009-bloqueo-de-pull-entre-isolates.md)) está probado con isolates
+reales en los tests, pero no en un Android con el servicio y el push funcionando a la vez.
 
 ## Entorno de compilación
 

@@ -54,9 +54,8 @@ class FsApiClient {
   /// Busca en `/api/3/ticketprinteres` el registro cuya `apikey` coincide
   /// con la configurada y devuelve su id, o null si no existe.
   Future<int?> fetchPrinterId() async {
-    final printers = await _getList('/api/3/ticketprinteres');
-    for (final item in printers) {
-      if (item is Map<String, dynamic> && item['apikey'] == apiKey) {
+    await for (final item in _getAll('/api/3/ticketprinteres')) {
+      if (item['apikey'] == apiKey) {
         return TicketJob.fromJson({'id': item['id']}).id;
       }
     }
@@ -65,14 +64,10 @@ class FsApiClient {
 
   /// Tickets pendientes de imprimir para la impresora indicada.
   Future<List<TicketJob>> fetchPendingTickets(int printerId) async {
-    final list = await _getList('/api/3/ticketes', {
+    return _getAll('/api/3/ticketes', {
       'filter[printed]': '0',
       'filter[idprinter]': '$printerId',
-    });
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(TicketJob.fromJson)
-        .toList();
+    }).map(TicketJob.fromJson).toList();
   }
 
   /// Marca un ticket como impreso.
@@ -109,6 +104,35 @@ class FsApiClient {
           'Conexión correcta, pero ninguna impresora tiene esta API key');
     }
     return printerId;
+  }
+
+  /// Registros por página: el límite por defecto de la API de FacturaScripts.
+  static const _pageSize = 50;
+
+  /// Recorre las páginas de un listado y devuelve los registros a medida que
+  /// llegan, para no pedir más páginas si quien llama ya tiene lo que busca.
+  Stream<Map<String, dynamic>> _getAll(String path,
+      [Map<String, String> filters = const {}]) async* {
+    Object? previousFirstId;
+    for (var offset = 0;; offset += _pageSize) {
+      final page = await _getList(path, {
+        ...filters,
+        'limit': '$_pageSize',
+        'offset': '$offset',
+      });
+      final items = page.whereType<Map<String, dynamic>>().toList();
+
+      // Un servidor que ignorase offset repetiría siempre la misma página.
+      if (items.isEmpty || items.first['id'] == previousFirstId) {
+        return;
+      }
+      previousFirstId = items.first['id'];
+
+      yield* Stream.fromIterable(items);
+      if (page.length < _pageSize) {
+        return;
+      }
+    }
   }
 
   Future<List<dynamic>> _getList(String path,

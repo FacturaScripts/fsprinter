@@ -30,7 +30,7 @@ void main() {
 
       expect(id, 5);
       expect(captured!.url.toString(),
-          'https://example.com/api/3/ticketprinteres');
+          'https://example.com/api/3/ticketprinteres?limit=50&offset=0');
       expect(captured!.headers['Token'], apiKey,
           reason: 'la autenticación es la cabecera Token');
     });
@@ -173,6 +173,54 @@ void main() {
       );
 
       expect(await client.testConnection(), 5);
+    });
+  });
+
+  group('paginación', () {
+    /// API con [total] registros que respeta limit y offset, salvo que se
+    /// indique [ignoreOffset]. Apunta los offset pedidos en [offsets].
+    FsApiClient paged(int total, List<String?> offsets,
+        {bool ignoreOffset = false}) {
+      return FsApiClient(
+        apiUrl: 'https://example.com',
+        apiKey: 'clave-$total',
+        client: MockClient((request) async {
+          final query = request.url.queryParameters;
+          offsets.add(query['offset']);
+          final offset = ignoreOffset ? 0 : int.parse(query['offset']!);
+          return http.Response(
+            jsonEncode([
+              for (var id = offset + 1;
+                  id <= total && id <= offset + int.parse(query['limit']!);
+                  id++)
+                {'id': id, 'apikey': 'clave-$id', 'body': ''},
+            ]),
+            200,
+          );
+        }),
+      );
+    }
+
+    test('encuentra una impresora que no está en la primera página', () async {
+      final offsets = <String?>[];
+      expect(await paged(120, offsets).fetchPrinterId(), 120);
+      expect(offsets, ['0', '50', '100']);
+    });
+
+    test('devuelve todos los tickets, también con la última página llena',
+        () async {
+      final offsets = <String?>[];
+      final jobs = await paged(100, offsets).fetchPendingTickets(1);
+      expect(jobs.map((job) => job.id), [for (var i = 1; i <= 100; i++) i]);
+      expect(offsets, ['0', '50', '100']);
+    });
+
+    test('no entra en bucle si el servidor ignora offset', () async {
+      final offsets = <String?>[];
+      final jobs = await paged(80, offsets, ignoreOffset: true)
+          .fetchPendingTickets(1);
+      expect(jobs, hasLength(50));
+      expect(offsets, hasLength(2));
     });
   });
 }

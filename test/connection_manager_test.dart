@@ -56,8 +56,14 @@ class CapturingDriver implements PrinterDriver {
 
   final List<Uint8List> sent = [];
 
+  /// Lo que tarda la impresora en aceptar cada trabajo.
+  Duration delay = Duration.zero;
+
   @override
-  Future<void> sendRaw(Uint8List bytes) async => sent.add(bytes);
+  Future<void> sendRaw(Uint8List bytes) async {
+    sent.add(bytes);
+    await Future<void>.delayed(delay);
+  }
 
   @override
   Future<bool> isAvailable() async => true;
@@ -253,5 +259,61 @@ void main() {
 
     await manager.dispose();
     await relay.stop();
+  });
+
+  /// Relay al que no se puede conectar: solo cuenta el pull inicial.
+  WsListener noRelay(String url, void Function() onNudge) =>
+      WsListener(url: 'ws://127.0.0.1:1/', onNudge: onNudge);
+
+  test('un ticket corrupto no impide imprimir los siguientes', () async {
+    final server = FakeFsServer(apiKey: apiKey);
+    server.pendingTickets = [
+      {'id': 1, 'body': '%%%', 'base64': true, 'appversion': 1},
+      {'id': 2, 'body': 'SG9sYQ==', 'base64': true, 'appversion': 1},
+    ];
+    final driver = CapturingDriver();
+    final statuses = <LinkStatus>[];
+    final manager = buildManager(
+        server: server,
+        driver: driver,
+        statuses: statuses,
+        wsFactory: noRelay);
+
+    manager.start();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    manager.pullNow();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    expect(driver.sent, hasLength(1));
+    expect(server.pendingTickets.map((t) => t['id']), [1],
+        reason: 'el corrupto no se da por impreso');
+    expect(statuses.last.recentJobs.where((job) => !job.success), hasLength(1),
+        reason: 'se apunta una sola vez aunque siga pendiente');
+
+    await manager.dispose();
+  });
+
+  test('editar el vínculo mientras imprime no duplica el ticket', () async {
+    final server = FakeFsServer(apiKey: apiKey);
+    server.pendingTickets = [
+      {'id': 9, 'body': 'SG9sYQ==', 'base64': true, 'appversion': 1},
+    ];
+    final driver = CapturingDriver()
+      ..delay = const Duration(milliseconds: 300);
+    ConnectionManager build() => buildManager(
+        server: server, driver: driver, statuses: [], wsFactory: noRelay);
+
+    final old = build()..start();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(driver.sent, hasLength(1), reason: 'el ticket está a medias');
+
+    await old.dispose();
+    final replacement = build()..start();
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+
+    expect(driver.sent, hasLength(1));
+    expect(server.pendingTickets, isEmpty, reason: 'quedó confirmado');
+
+    await replacement.dispose();
   });
 }

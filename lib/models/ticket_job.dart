@@ -49,7 +49,10 @@ class TicketJob {
   /// `atob()` / la cadena cruda.
   Uint8List get bodyBytes {
     if (base64) {
-      return base64Decode(body.trim());
+      // Igual que atob(): tolera saltos de línea y la falta de relleno.
+      const codec = Base64Codec();
+      return codec
+          .decode(codec.normalize(body.replaceAll(RegExp(r'\s'), '')));
     }
     // Uint8List se queda con el byte bajo de cada carácter, así que un
     // carácter fuera de latin1 no impide imprimir el resto del ticket.

@@ -32,3 +32,4 @@ Describe la rama `fsprinter-flutter` a 28 de diciembre de 2026, incluido el trab
 - [`0006-vigilancia-de-red-sin-plugins-nativos.md`](Decisiones/0006-vigilancia-de-red-sin-plugins-nativos.md): suspensión y cambio de red.
 - [`0007-version-2.0.0.md`](Decisiones/0007-version-2.0.0.md): por qué no se siguió en 1.x.
 - [`0008-app-universal-de-mac-con-dos-nombres.md`](Decisiones/0008-app-universal-de-mac-con-dos-nombres.md): un binario, dos descargas.
+- [`0009-bloqueo-de-pull-entre-isolates.md`](Decisiones/0009-bloqueo-de-pull-entre-isolates.md): evita imprimir dos veces.
