@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fsprinter/app.dart';
 import 'package:fsprinter/providers/providers.dart';
 import 'package:fsprinter/providers/update_provider.dart';
+import 'package:fsprinter/services/electron_migration.dart';
+import 'package:fsprinter/services/settings_repository.dart';
 import 'package:fsprinter/services/stores.dart';
 import 'package:fsprinter/services/update_service.dart';
 
@@ -22,10 +24,18 @@ class _FakeUpdateService extends UpdateService {
 // textos en inglés.
 void main() {
   Widget buildApp({UpdateInfo? update}) {
+    final store = MemoryStore();
+    final secrets = MemorySecretStore();
     return ProviderScope(
       overrides: [
-        keyValueStoreProvider.overrideWithValue(MemoryStore()),
-        secretStoreProvider.overrideWithValue(MemorySecretStore()),
+        keyValueStoreProvider.overrideWithValue(store),
+        secretStoreProvider.overrideWithValue(secrets),
+        // Sin archivo: no debe leer la app antigua instalada en este equipo.
+        electronMigrationProvider.overrideWithValue(ElectronMigration(
+          store: store,
+          repository: SettingsRepository(store: store, secrets: secrets),
+          settingsFile: null,
+        )),
         updateServiceProvider.overrideWithValue(_FakeUpdateService(update)),
       ],
       child: const FsPrinterApp(),

@@ -13,6 +13,7 @@ import '../platform/android_service.dart';
 import '../services/app_settings_repository.dart';
 import '../services/connection_manager.dart';
 import '../services/connection_registry.dart';
+import '../services/electron_migration.dart';
 import '../services/fs_api_client.dart';
 import '../services/push_listener.dart';
 import '../services/reconnect_watcher.dart';
@@ -40,6 +41,15 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return SettingsRepository(
     store: ref.watch(keyValueStoreProvider),
     secrets: ref.watch(secretStoreProvider),
+  );
+});
+
+/// Importación de la configuración de la app antigua de Electron.
+final electronMigrationProvider = Provider<ElectronMigration>((ref) {
+  return ElectronMigration(
+    store: ref.watch(keyValueStoreProvider),
+    repository: ref.watch(settingsRepositoryProvider),
+    settingsFile: ElectronMigration.defaultSettingsFile(),
   );
 });
 
@@ -78,7 +88,9 @@ ConnectionManager buildConnectionManager(
 class LinksNotifier extends AsyncNotifier<List<LinkConfig>> {
   @override
   Future<List<LinkConfig>> build() async {
-    final links = await ref.watch(settingsRepositoryProvider).loadLinks();
+    final repo = ref.watch(settingsRepositoryProvider);
+    await ref.read(electronMigrationProvider).run();
+    final links = await repo.loadLinks();
     await ref.read(registryProvider).sync(links);
     return links;
   }
