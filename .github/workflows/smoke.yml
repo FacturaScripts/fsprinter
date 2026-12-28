@@ -40,7 +40,7 @@ jobs:
       - name: Instalar la app y una impresora de sistema
         shell: pwsh
         run: |
-          $setup = Start-Process dist/FSPrinter-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          $setup = Start-Process dist/FSPrinter-windows-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
           if ($setup.ExitCode) { throw "El instalador ha fallado: $($setup.ExitCode)" }
           Set-Service Spooler -StartupType Manual
           Start-Service Spooler

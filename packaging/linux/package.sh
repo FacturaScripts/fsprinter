@@ -30,7 +30,7 @@ chmod +x "$TOOLS/appimagetool"
 APPDIR="$TOOLS/FSPrinter.AppDir"
 cp -r "$BUNDLE" "$APPDIR"
 cp packaging/linux/fsprinter.desktop "$APPDIR/"
-cp macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png "$APPDIR/fsprinter.png"
+cp packaging/linux/fsprinter.png "$APPDIR/fsprinter.png"
 ln -s fsprinter "$APPDIR/AppRun"
 # --appimage-extract-and-run evita depender de FUSE en el servidor de CI
 ARCH=x86_64 "$TOOLS/appimagetool" --appimage-extract-and-run "$APPDIR" dist/FSPrinter-linux.AppImage

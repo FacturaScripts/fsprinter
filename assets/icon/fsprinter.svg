@@ -1,0 +1,12 @@
+<!-- Dibujo maestro del icono, sin fondo. De aquí salen todos los tamaños: tool/icons/generate.py.
+     El símbolo es el oficial (Marketing/brand/fs_Imagotipo.svg): no se debe deformar ni recolorear. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+  <rect id="cuerpo" x="257" y="691" width="740" height="391" rx="95" fill="#ffffff"/>
+  <rect id="ranura" x="335" y="717" width="584" height="51" rx="25.5" fill="#174a8b"/>
+  <rect id="panel" x="306" y="825" width="643" height="202" rx="48" fill="#81b1e5"/>
+  <path id="ticket" fill="#ffffff" d="M395 198H428A62.4 62.4 0 0 0 537 198H573A62.4 62.4 0 0 0 682 198H718A62.4 62.4 0 0 0 827 198H860V732H395Z"/>
+  <g id="simbolo" transform="translate(388.6 235.6) scale(0.633)">
+    <path fill="#2970ca" d="M523.49,117.82s0,71.49,0,71.53A86.63,86.63,0,0,1,436.86,276H313.14a37.14,37.14,0,1,0,0,74.27H436.86a86.63,86.63,0,1,1,0,173.26l-123.73,0A37.14,37.14,0,0,0,276,560.62S276,655,276,655a296.4,296.4,0,0,0,99,17c164,0,297-133,297-297C672,265.08,612.24,169.18,523.49,117.82Z"/>
+    <path fill="#81b1e5" d="M226.51,560.62A86.63,86.63,0,0,1,313.14,474H436.86a37.11,37.11,0,1,0,0-74.23l-123.73,0a86.63,86.63,0,0,1,0-173.26H436.9A37.14,37.14,0,0,0,474,189.36V95a296.39,296.39,0,0,0-99-17C211,78,78,211,78,375c0,109.92,59.76,205.81,148.51,257.17Z"/>
+  </g>
+</svg>

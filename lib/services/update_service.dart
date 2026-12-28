@@ -117,8 +117,8 @@ class UpdateService {
 
   /// Busca entre los [assets] de una release el que corresponde a [target].
   /// Los nombres los fija `.github/workflows/build.yml`:
-  /// - Windows: el instalador `FSPrinter-Setup.exe`.
-  /// - Mac: `FSPrinter-mac-<arch>.dmg`.
+  /// - Windows: el instalador `FSPrinter-windows-Setup.exe`.
+  /// - Mac: `FSPrinter-mac-arm64.dmg` o `FSPrinter-mac-intel-x64.dmg`.
   /// - Linux: `FSPrinter-linux.<ext>`, con el formato ya instalado.
   static Uri? findAsset(List<dynamic> assets, UpdateTarget target) {
     final (extension, mustInclude) = switch (target.platform) {

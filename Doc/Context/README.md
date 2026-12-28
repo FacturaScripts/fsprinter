@@ -21,6 +21,7 @@ Describe la rama `fsprinter-flutter` a 28 de diciembre de 2026, incluido el trab
 - [`08-equivalencias-main-flutter.md`](08-equivalencias-main-flutter.md): commit a commit de `main`, revisada hasta `820c17d`.
 - [`09-puntos-delicados.md`](09-puntos-delicados.md): trampas, pendientes y límites conocidos. Léelo antes de publicar.
 - [`10-evolucion.md`](10-evolucion.md): etapas del código según el historial.
+- [`11-iconos.md`](11-iconos.md): original, maestro vectorial y cómo se generan los tamaños.
 
 ## Decisiones
 

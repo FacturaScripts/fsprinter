@@ -11,7 +11,9 @@ Trampas, pendientes y límites a 28/12/2026.
 - **Release sin estrenar.** Los instaladores de Windows y Linux se compilan y prueban en cada push
   (`.github/workflows/smoke.yml`), pero `release.yml` no se ha lanzado nunca.
 - **Firma.** La release de Android se firma con la clave de depuración.
-- **Icono.** Los instaladores llevan todavía el icono de Flutter.
+- **Enlaces de Tickets.** `View/Tab/DownloadPrinterApp.html.twig` enlaza los nombres de Electron (`FSPrinter-Setup.exe`,
+  `FSPrinter-mac-x64.dmg`). Hay que cambiarlos por los nuevos justo al publicar la primera release de Flutter como
+  `latest`: antes darían 404, y si no se cambian lo darían después.
 
 ## Migración desde Electron
 

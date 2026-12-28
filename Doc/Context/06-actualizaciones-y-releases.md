@@ -23,11 +23,25 @@ El escritorio se actualiza desde la propia app con las releases de GitHub. El m�
   limpios y ejecuta `tool/smoke/smoke.py`, que comprueba que cada ticket se imprime una vez y se confirma. No publica.
 - Android e iOS no se compilan en CI.
 
-| Script | Genera en `dist/` |
-|---|---|
-| `packaging/linux/package.sh` | `FSPrinter-linux.deb`, `.rpm`, `.AppImage` (x86_64) |
-| `packaging/windows/package.ps1` | `FSPrinter-Setup.exe` (Inno Setup, por usuario) y `FSPrinter-Portable.zip` |
-| `packaging/macos/package.sh` | `FSPrinter-mac-arm64` y `-x64`, en `.dmg` y `.zip` |
+### Nombres de los instaladores
+
+Son siempre estos, se generen en un equipo o en GitHub. Los ponen los scripts de `packaging/`, que usan los dos: no se
+renombran a mano.
+
+| Archivo en `dist/` | Para | Script |
+|---|---|---|
+| `FSPrinter-windows-Setup.exe` | Windows, instalador por usuario (Inno Setup) | `packaging/windows/package.ps1` |
+| `FSPrinter-windows-Portable.zip` | Windows, sin instalar | `packaging/windows/package.ps1` |
+| `FSPrinter-mac-arm64.dmg` y `.zip` | Mac con Apple Silicon | `packaging/macos/package.sh` |
+| `FSPrinter-mac-intel-x64.dmg` y `.zip` | Mac con Intel | `packaging/macos/package.sh` |
+| `FSPrinter-linux.deb`, `.rpm` y `.AppImage` | Linux x86_64 | `packaging/linux/package.sh` |
+| `FSPrinter-android.apk` | Android | `packaging/android/package.sh` |
+
+Reglas que no se pueden romper: el instalador de Windows lleva `Setup` y los de Mac `-arm64.` o `-x64.`. Por esas partes
+elige su descarga el aviso de actualización, también el de la app de Electron ya instalada en los clientes.
+
+Para generar los de Mac y Android: `flutter build macos --release` o `flutter build apk --release` y después su script.
+Los instaladores que se entregan se compilan sin `RELAY_HOST`, para que usen `ai.factura.city`.
 
 ## Por qué
 

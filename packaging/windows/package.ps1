@@ -13,7 +13,7 @@ foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
 }
 
 New-Item -ItemType Directory -Force dist | Out-Null
-Compress-Archive -Path "$bundle/*" -DestinationPath dist/FSPrinter-Portable.zip -Force
+Compress-Archive -Path "$bundle/*" -DestinationPath dist/FSPrinter-windows-Portable.zip -Force
 
 & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" "/DAppVersion=$version" packaging/windows/fsprinter.iss
 if ($LASTEXITCODE) { exit $LASTEXITCODE }

@@ -56,6 +56,11 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- Icono del aviso fijo del servicio: silueta en blanco -->
+        <meta-data
+            android:name="com.facturascripts.fsprinter.NOTIFICATION_ICON"
+            android:resource="@drawable/ic_notification" />
+
         <!-- Servicio en primer plano de flutter_foreground_task con tipo
              connectedDevice (sin el límite horario de dataSync en A15) -->
         <service

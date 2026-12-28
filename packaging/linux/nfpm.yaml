@@ -37,5 +37,5 @@ contents:
     type: symlink
   - src: packaging/linux/fsprinter.desktop
     dst: /usr/share/applications/fsprinter.desktop
-  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png
+  - src: packaging/linux/fsprinter.png
     dst: /usr/share/icons/hicolor/512x512/apps/fsprinter.png

@@ -18,7 +18,7 @@ CloseApplications=force
 SetupIconFile=..\..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\fsprinter.exe
 OutputDir=..\..\dist
-OutputBaseFilename=FSPrinter-Setup
+OutputBaseFilename=FSPrinter-windows-Setup
 Compression=lzma2
 SolidCompression=yes
 

@@ -79,6 +79,9 @@ class AndroidService {
       serviceId: 257,
       notificationTitle: 'FS Printer activo',
       notificationText: 'Esperando trabajos de impresión',
+      notificationIcon: const NotificationIcon(
+        metaDataName: 'com.facturascripts.fsprinter.NOTIFICATION_ICON',
+      ),
       callback: startForegroundCallback,
     );
   }

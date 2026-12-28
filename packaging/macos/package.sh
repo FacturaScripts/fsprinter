@@ -14,10 +14,16 @@ mkdir -p dist
 
 # mismo nombre que la app de Electron, para que la sustituya en Aplicaciones
 ditto "$APP" "$STAGE/FSPrinter.app"
+
+# Una compilación incremental puede cambiar un framework sin volver a sellar la
+# app, y macOS la daría por dañada. Se sella siempre (firma ad-hoc) y se verifica.
+codesign --force --sign - --preserve-metadata=entitlements,flags "$STAGE/FSPrinter.app"
+codesign --verify --deep --strict "$STAGE/FSPrinter.app"
+
 ditto -c -k --keepParent "$STAGE/FSPrinter.app" dist/FSPrinter-mac-arm64.zip
 ln -s /Applications "$STAGE/Applications"
 hdiutil create -volname FSPrinter -srcfolder "$STAGE" -format UDZO -ov \
   dist/FSPrinter-mac-arm64.dmg
 
-cp dist/FSPrinter-mac-arm64.zip dist/FSPrinter-mac-x64.zip
-cp dist/FSPrinter-mac-arm64.dmg dist/FSPrinter-mac-x64.dmg
+cp dist/FSPrinter-mac-arm64.zip dist/FSPrinter-mac-intel-x64.zip
+cp dist/FSPrinter-mac-arm64.dmg dist/FSPrinter-mac-intel-x64.dmg

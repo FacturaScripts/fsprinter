@@ -34,9 +34,13 @@ class TrayService with TrayListener, WindowListener {
     trayManager.addListener(this);
 
     await trayManager.setIcon(
-      Platform.isWindows
-          ? 'assets/tray/tray_icon.ico'
-          : 'assets/tray/tray_icon.png',
+      switch (Platform.operatingSystem) {
+        'windows' => 'assets/tray/tray_icon.ico',
+        // Silueta: macOS la pinta de blanco o negro según la barra de menús.
+        'macos' => 'assets/tray/tray_icon.png',
+        // Linux no la adapta y en un panel oscuro no se vería.
+        _ => 'assets/tray/tray_icon_color.png',
+      },
       isTemplate: Platform.isMacOS,
     );
     if (!Platform.isLinux) {

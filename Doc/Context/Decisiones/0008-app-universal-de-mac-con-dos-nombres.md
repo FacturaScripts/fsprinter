@@ -10,7 +10,7 @@
 
 ## Decisión
 
-`packaging/macos/package.sh` publica el mismo contenido como `FSPrinter-mac-arm64` y `FSPrinter-mac-x64`, y la app se
+`packaging/macos/package.sh` publica el mismo contenido como `FSPrinter-mac-arm64` y `FSPrinter-mac-intel-x64`, y la app se
 llama `FSPrinter.app` para sustituir a la de Electron en Aplicaciones.
 
 ## Consecuencias
