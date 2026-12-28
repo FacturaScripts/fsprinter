@@ -67,7 +67,8 @@ Sin impresora física, apunta un vínculo de red a `127.0.0.1:9100` con
 ### Push FCM (móvil)
 
 Despierta la app cuando el sistema la ha congelado. El proyecto Firebase es
-`fsprinter-facturascripts` y ya está enlazado en Android e iOS.
+`fsprinter-facturascripts` y ya está enlazado en Android e iOS. Es provisional,
+como el identificador de la app: ver `Doc/Context/09-puntos-delicados.md`.
 
 - **Servidor**: ai-server necesita la cuenta de servicio en
   `firebase/service-account.json` y `FIREBASE_SERVICE_ACCOUNT_FILE` en su

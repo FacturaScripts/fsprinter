@@ -2,6 +2,9 @@
 
 28/12/2026. Lo decidió Daniel.
 
+**Provisional:** ese mismo día avisó de que se cambiará por uno oficial de la empresa, igual que la firma y el proyecto
+Firebase. Qué hay que tocar está en [09](../09-puntos-delicados.md#pendiente-identidad-oficial-de-la-empresa).
+
 ## Contexto
 
 La app nació con otro identificador, el de FacturaScripts, en todos los sistemas. Se va a publicar en las tiendas desde
