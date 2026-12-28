@@ -15,4 +15,6 @@ llama `FSPrinter.app` para sustituir a la de Electron en Aplicaciones.
 
 ## Consecuencias
 
-Los enlaces existentes siguen funcionando; cada descarga pesa lo mismo que la universal.
+El de Intel lleva la palabra `intel` desde el 28/12/2026, a petición de Daniel Fernández. El aviso de actualización de
+Electron lo sigue encontrando (busca `-x64.`), pero el enlace de la web hay que cambiarlo al publicar
+([09](../09-puntos-delicados.md)). Cada descarga pesa lo mismo que la universal.

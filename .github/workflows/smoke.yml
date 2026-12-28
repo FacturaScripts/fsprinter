@@ -29,6 +29,8 @@ jobs:
   windows:
     name: Windows
     needs: build
+    # aunque falle otro sistema: a veces GitHub no tiene equipos Mac libres
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -60,6 +62,8 @@ jobs:
   linux:
     name: Linux (${{ matrix.format }})
     needs: build
+    # aunque falle otro sistema: a veces GitHub no tiene equipos Mac libres
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     timeout-minutes: 15
