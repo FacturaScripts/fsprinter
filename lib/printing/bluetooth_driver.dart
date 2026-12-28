@@ -5,16 +5,16 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 
 import '../models/printer_ref.dart';
+import '../services/isolate_lock.dart';
 import 'printer_driver.dart';
 
 /// Impresión por Bluetooth con print_bluetooth_thermal: Bluetooth clásico
 /// en Android y BLE en iOS y macOS. [PrinterRef.address] es la MAC (Android) o
 /// el identificador que da el sistema (iOS y macOS), distinto en cada equipo.
 ///
-/// El plugin mantiene una única conexión Bluetooth global, así que la
-/// conexión se establece por trabajo. El mutex de la cola evita
-/// solapamientos entre trabajos de una misma impresora, no entre dos
-/// impresoras Bluetooth distintas.
+/// El plugin mantiene una única conexión Bluetooth global, así que la conexión
+/// se establece por trabajo y los trabajos van de uno en uno, aunque sean de
+/// impresoras distintas: si no, un ticket podría salir por la que no es.
 class BluetoothDriver implements PrinterDriver {
   /// Tamaño de los bloques de escritura: las térmicas Bluetooth suelen
   /// perder datos con escrituras grandes de una sola vez.
@@ -29,8 +29,14 @@ class BluetoothDriver implements PrinterDriver {
 
   const BluetoothDriver(this.printer);
 
+  /// Turno de la conexión. Está aquí, y no en la cola de impresión, porque el
+  /// ticket de prueba se envía sin pasar por ella.
+  static const _turn = IsolateLock('fsprinter_bluetooth');
+
   @override
-  Future<void> sendRaw(Uint8List bytes) async {
+  Future<void> sendRaw(Uint8List bytes) => _turn.run(() => _send(bytes));
+
+  Future<void> _send(Uint8List bytes) async {
     await _ensureConnected();
 
     try {

@@ -16,7 +16,7 @@ Cada transporte es un `PrinterDriver` que recibe bytes y no los interpreta (`lib
 - **Windows**: FFI contra `winspool.drv` con tipo de dato `RAW`; sustituye al `RawPrint.exe` de Electron.
 - **CUPS**: fichero temporal por trabajo. Antes de enviar se mira `lpstat -p`; con la cola desactivada `lp` acepta el
   trabajo sin error y no imprime.
-- **Bluetooth**: el plugin mantiene una sola conexión global; se conecta en cada trabajo y escribe en bloques de 512
+- **Bluetooth**: el plugin mantiene una sola conexión global; se conecta en cada trabajo, de uno en uno, y escribe en bloques de 512
   bytes. En iOS y macOS (BLE) el plugin da la conexión por hecha antes de descubrir por dónde escribir: el primer
   bloque se reintenta durante 5 s. No ve impresoras de Bluetooth clásico. El plugin admite Windows, pero no se ha
   activado: su conexión da por buenos los fallos.

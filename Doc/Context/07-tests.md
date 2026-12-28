@@ -1,6 +1,6 @@
 # Tests
 
-`flutter analyze` y `flutter test`. A 28/12/2026 pasan los 112 tests y el análisis no da avisos (Flutter 3.44.9).
+`flutter analyze` y `flutter test`. A 28/12/2026 pasan los 113 tests y el análisis no da avisos (Flutter 3.44.9).
 
 ## Qué cubren (`test/`)
 
