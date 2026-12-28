@@ -10,7 +10,11 @@ Trampas, pendientes y límites a 28/12/2026.
   Electron y una release normal de esta rama se ofrecería a todos sus usuarios.
 - **Release sin estrenar.** Los instaladores de Windows y Linux se compilan y prueban en cada push
   (`.github/workflows/smoke.yml`), pero `release.yml` no se ha lanzado nunca.
-- **Firma.** La release de Android se firma con la clave de depuración.
+- **Firma de Android.** La clave no está en git ni en GitHub, así que necesita copia de seguridad (ver
+  [06](06-actualizaciones-y-releases.md#firma-de-android)). En Google Play es solo la clave de subida: si se pierde, se
+  pide otra desde Play Console y los clientes no lo notan. En un APK repartido fuera de Play no hay remedio: habría que
+  desinstalar la app y perder los vínculos. Un equipo con un APK anterior, firmado con la clave de depuración, también
+  tiene que desinstalarlo una vez.
 - **Enlaces de Tickets.** `View/Tab/DownloadPrinterApp.html.twig` enlaza los nombres de Electron (`FSPrinter-Setup.exe`,
   `FSPrinter-mac-x64.dmg`). Hay que cambiarlos por los nuevos justo al publicar la primera release de Flutter como
   `latest`: antes darían 404, y si no se cambian lo darían después.

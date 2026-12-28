@@ -49,6 +49,18 @@ elige su descarga el aviso de actualización, también el de la app de Electron 
 Para generar los de Mac y Android: `flutter build macos --release` o `flutter build apk --release` y después su script.
 Los instaladores que se entregan se compilan sin `RELAY_HOST`, para que usen `ai.factura.city`.
 
+### Firma de Android
+
+El APK de publicación se firma con una clave propia (28/12/2026), alias `fsprinter`, RSA de 4096 bits y válida 50 años.
+Android solo actualiza una app si el APK nuevo lleva la misma firma, por eso la clave no se cambia ni se regenera.
+
+- `android/key.properties` (ignorado por git) tiene `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. El almacén
+  `fsprinter-release.jks` se guarda fuera del repositorio, que es público.
+- Sin ese archivo, Gradle firma con la clave de depuración para poder usar `flutter run --release`, y
+  `packaging/android/package.sh` se niega a empaquetar.
+- Huella SHA-256 del certificado, para comprobar un APK con `apksigner verify --print-certs`:
+  `57169036dcd3f2db757a19bb014e43c7a6b5a19917820c04a48fa0f52914963a`.
+
 ## Por qué
 
 Los nombres son fijos para que `releases/latest/download/<nombre>` sea un enlace permanente (`820c17d`). La release

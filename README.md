@@ -58,7 +58,9 @@ Sin impresora física, apunta un vínculo de red a `127.0.0.1:9100` con
   fuera de App Store.
 - **Linux**: requiere CUPS (`lp`/`lpstat`).
 - **Android**: el plugin `usb_serial` está vendorizado en
-  `packages/usb_serial` (el publicado no compila con Gradle moderno).
+  `packages/usb_serial` (el publicado no compila con Gradle moderno). El APK
+  que se entrega necesita `android/key.properties` con la clave de publicación;
+  sin él se firma con la de depuración.
 - **iOS**: deployment target 15.0 (lo exige Firebase). Firma en Xcode:
   abrir `ios/Runner.xcworkspace` → Signing & Capabilities.
 
