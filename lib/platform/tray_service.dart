@@ -61,14 +61,25 @@ class TrayService with TrayListener, WindowListener {
     await windowManager.waitUntilReadyToShow(options, () async {
       // Cerrar no destruye la ventana: se intercepta en onWindowClose.
       await windowManager.setPreventClose(true);
-      if (!startHidden) {
-        await windowManager.show();
-        await windowManager.focus();
+      if (startHidden) {
+        await _setDockIcon(visible: false);
+      } else {
+        await _showWindow();
       }
     });
   }
 
+  /// Muestra u oculta el icono del Dock en macOS. Con la ventana oculta la app
+  /// solo vive en la barra de menús, como en la bandeja de los otros sistemas.
+  Future<void> _setDockIcon({required bool visible}) async {
+    if (Platform.isMacOS) {
+      await windowManager.setSkipTaskbar(!visible);
+    }
+  }
+
+  /// Muestra la ventana y la trae al frente.
   Future<void> _showWindow() async {
+    await _setDockIcon(visible: true);
     await windowManager.show();
     await windowManager.focus();
   }
@@ -84,6 +95,7 @@ class TrayService with TrayListener, WindowListener {
   void onWindowClose() async {
     if (await windowManager.isPreventClose()) {
       await windowManager.hide();
+      await _setDockIcon(visible: false);
     }
   }
 
