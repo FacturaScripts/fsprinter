@@ -16,10 +16,10 @@ const _names = [
   'FSPrinter-linux.rpm',
   'FSPrinter-mac-arm64.dmg',
   'FSPrinter-mac-arm64.zip',
-  'FSPrinter-mac-intel-x64.dmg',
-  'FSPrinter-mac-intel-x64.zip',
-  'FSPrinter-windows-Portable.zip',
-  'FSPrinter-windows-Setup.exe',
+  'FSPrinter-mac-x64.dmg',
+  'FSPrinter-mac-x64.zip',
+  'FSPrinter-Portable.zip',
+  'FSPrinter-Setup.exe',
 ];
 
 final _assets = [
@@ -41,11 +41,11 @@ void main() {
         UpdateService.findAsset(_assets, target)?.pathSegments.last;
 
     expect(name(const UpdateTarget(platform: 'windows')),
-        'FSPrinter-windows-Setup.exe');
+        'FSPrinter-Setup.exe');
     expect(name(const UpdateTarget(platform: 'macos', arch: 'arm64')),
         'FSPrinter-mac-arm64.dmg');
     expect(name(const UpdateTarget(platform: 'macos', arch: 'x64')),
-        'FSPrinter-mac-intel-x64.dmg');
+        'FSPrinter-mac-x64.dmg');
     for (final (format, expected) in [
       ('appimage', 'FSPrinter-linux.AppImage'),
       ('deb', 'FSPrinter-linux.deb'),
@@ -119,10 +119,10 @@ void main() {
       final progress = <int>[];
 
       final file = await service.download(
-          Uri.parse('$_base/FSPrinter-windows-Setup.exe'), dir,
+          Uri.parse('$_base/FSPrinter-Setup.exe'), dir,
           onProgress: progress.add);
 
-      expect(file.path, endsWith('FSPrinter-windows-Setup.exe'));
+      expect(file.path, endsWith('FSPrinter-Setup.exe'));
       expect(file.lengthSync(), 100);
       expect(progress.last, 100);
       expect(dir.listSync(), hasLength(1));
@@ -132,8 +132,8 @@ void main() {
       final service = UpdateService(
           client: MockClient((_) async => fail('no debe descargar')));
       for (final url in [
-        'https://example.com/FSPrinter-windows-Setup.exe',
-        'http://github.com/FSPrinter-windows-Setup.exe',
+        'https://example.com/FSPrinter-Setup.exe',
+        'http://github.com/FSPrinter-Setup.exe',
       ]) {
         expect(service.download(Uri.parse(url), dir),
             throwsA(isA<UpdateException>()));
@@ -149,7 +149,7 @@ void main() {
             200)),
       );
       await expectLater(
-          service.download(Uri.parse('$_base/FSPrinter-windows-Setup.exe'), dir),
+          service.download(Uri.parse('$_base/FSPrinter-Setup.exe'), dir),
           throwsA(isA<SocketException>()));
       expect(dir.listSync(), isEmpty);
     });

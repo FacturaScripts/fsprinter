@@ -20,7 +20,8 @@ El escritorio se actualiza desde la propia app con las releases de GitHub. El m�
 - `.github/workflows/build.yml`: `flutter analyze` y `test`, compila Linux, Windows y macOS con la versión de
   `FLUTTER_VERSION` (3.44.9) y publica la release cuando ya tiene los binarios.
 - `.github/workflows/smoke.yml`: en cada push a `fsprinter-flutter` compila los instaladores, los instala en equipos
-  limpios y ejecuta `tool/smoke/smoke.py`, que comprueba que cada ticket se imprime una vez y se confirma. No publica.
+  limpios y ejecuta `tool/smoke/smoke.py`, que comprueba que cada ticket se imprime una vez y se confirma. En Windows,
+  deb y rpm repite la prueba actualizando desde la 1.5.3 (`--electron`). No publica.
 - Android e iOS no se compilan en CI.
 
 ### Nombre de la app
@@ -36,10 +37,10 @@ renombran a mano.
 
 | Archivo en `dist/` | Para | Script |
 |---|---|---|
-| `FSPrinter-windows-Setup.exe` | Windows, instalador por usuario (Inno Setup) | `packaging/windows/package.ps1` |
-| `FSPrinter-windows-Portable.zip` | Windows, sin instalar | `packaging/windows/package.ps1` |
+| `FSPrinter-Setup.exe` | Windows, instalador por usuario (Inno Setup) | `packaging/windows/package.ps1` |
+| `FSPrinter-Portable.zip` | Windows, sin instalar | `packaging/windows/package.ps1` |
 | `FSPrinter-mac-arm64.dmg` y `.zip` | Mac con Apple Silicon | `packaging/macos/package.sh` |
-| `FSPrinter-mac-intel-x64.dmg` y `.zip` | Mac con Intel | `packaging/macos/package.sh` |
+| `FSPrinter-mac-x64.dmg` y `.zip` | Mac con Intel | `packaging/macos/package.sh` |
 | `FSPrinter-linux.deb`, `.rpm` y `.AppImage` | Linux x86_64 | `packaging/linux/package.sh` |
 | `FSPrinter-android.apk` | Android | `packaging/android/package.sh` |
 
@@ -60,6 +61,11 @@ Android solo actualiza una app si el APK nuevo lleva la misma firma, por eso la 
   `packaging/android/package.sh` se niega a empaquetar.
 - Huella SHA-256 del certificado, para comprobar un APK con `apksigner verify --print-certs`:
   `57169036dcd3f2db757a19bb014e43c7a6b5a19917820c04a48fa0f52914963a`.
+
+### Al publicar una release
+
+GitHub no compila Android: hay que subir a mano `FSPrinter-android.apk` a la release, porque el plugin Tickets enlaza
+`releases/latest/download/FSPrinter-android.apk`.
 
 ## Por qué
 

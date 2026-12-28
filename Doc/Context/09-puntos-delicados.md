@@ -15,14 +15,15 @@ Trampas, pendientes y límites a 28/12/2026.
   pide otra desde Play Console y los clientes no lo notan. En un APK repartido fuera de Play no hay remedio: habría que
   desinstalar la app y perder los vínculos. Un equipo con un APK anterior, firmado con la clave de depuración, también
   tiene que desinstalarlo una vez.
-- **Enlaces de Tickets.** `View/Tab/DownloadPrinterApp.html.twig` enlaza los nombres de Electron (`FSPrinter-Setup.exe`,
-  `FSPrinter-mac-x64.dmg`). Hay que cambiarlos por los nuevos justo al publicar la primera release de Flutter como
-  `latest`: antes darían 404, y si no se cambian lo darían después.
+- **Enlaces de Tickets.** `View/Tab/DownloadPrinterApp.html.twig` enlaza los nombres de siempre, que no cambian, y el APK
+  de Android, que da 404 hasta que una release `latest` lo incluya. No publicar esa versión del plugin antes.
 
 ## Migración desde Electron
 
-La configuración no se migra. Si en Windows o Linux quedan las dos apps instaladas y abiertas, pueden imprimir cada
-ticket dos veces.
+Ver [0012](Decisiones/0012-transicion-desde-electron.md). El 28/12/2026 se probó en un Mac de la 1.5.3 a la 2.0.0, con el
+relay de producción, un FacturaScripts simulado y una impresora virtual: importa la conexión, imprime una vez lo
+pendiente y convive con otra 1.5.3 en el mismo canal. **Windows y Linux aún no se han probado:** lo hará `smoke.yml` en el
+próximo push.
 
 ## Push en móvil
 

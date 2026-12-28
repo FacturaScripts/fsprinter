@@ -2,7 +2,7 @@
 Type=Application
 Name=FS Printer
 Comment=Imprime tickets y etiquetas de FacturaScripts
-Exec=fsprinter
+Exec=/opt/FSPrinter/fsprinter
 Icon=fsprinter
 Categories=Office;
 Terminal=false

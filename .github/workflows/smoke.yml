@@ -42,7 +42,7 @@ jobs:
       - name: Instalar la app y una impresora de sistema
         shell: pwsh
         run: |
-          $setup = Start-Process dist/FSPrinter-windows-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          $setup = Start-Process dist/FSPrinter-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
           if ($setup.ExitCode) { throw "El instalador ha fallado: $($setup.ExitCode)" }
           Set-Service Spooler -StartupType Manual
           Start-Service Spooler
@@ -52,11 +52,29 @@ jobs:
       - name: Imprimir
         shell: pwsh
         run: python tool/smoke/smoke.py "$env:LOCALAPPDATA\Programs\FSPrinter\fsprinter.exe" 'Tickets prueba' "$pwd\captura-windows.png"
+      - name: Actualizar desde la app antigua de Electron
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Get-Process fsprinter -ErrorAction SilentlyContinue | Stop-Process -Force
+          $dir = "$env:LOCALAPPDATA\Programs\FSPrinter"
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/NORESTART' -Wait
+          gh release download v1.5.3 -R FacturaScripts/fsprinter -p FSPrinter-Setup.exe -D antigua
+          Start-Process antigua/FSPrinter-Setup.exe -ArgumentList '/S' -Wait
+          $old = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\5d35906d-fc32-520e-88b6-99097a2168c2'
+          if (!(Test-Path $old)) { throw 'La app antigua no se ha instalado donde se esperaba' }
+          $setup = Start-Process dist/FSPrinter-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($setup.ExitCode) { throw "El instalador ha fallado: $($setup.ExitCode)" }
+          if (Test-Path $old) { throw 'La app antigua sigue en la lista de programas' }
+          if (Test-Path "$dir\resources") { throw 'Quedan archivos de la app antigua' }
+          python tool/smoke/smoke.py "$dir\fsprinter.exe" 'Tickets prueba' "$pwd\captura-windows-actualizada.png" --electron
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: captura-windows
-          path: captura-windows.png
+          path: captura-windows*.png
           retention-days: 1
 
   linux:
@@ -107,6 +125,25 @@ jobs:
           export HOME=/root
           dbus-run-session -- xvfb-run -a -s '-screen 0 1920x1080x24' \
             python3 tool/smoke/smoke.py /usr/bin/fsprinter tickets "$PWD/captura-${{ matrix.format }}.png"
+      - name: Actualizar desde la app antigua de Electron
+        if: matrix.format != 'AppImage'
+        run: |
+          url=https://github.com/FacturaScripts/fsprinter/releases/download/v1.5.3/FSPrinter-linux.${{ matrix.format }}
+          python3 -c "import sys, urllib.request; urllib.request.urlretrieve(*sys.argv[1:])" "$url" "/tmp/antigua.${{ matrix.format }}"
+          if [ '${{ matrix.format }}' = deb ]; then
+            apt-get remove -y fsprinter
+            apt-get install -y /tmp/antigua.deb
+            apt-get install -y ./dist/FSPrinter-linux.deb
+          else
+            dnf remove -y fsprinter
+            dnf install -y /tmp/antigua.rpm
+            dnf install -y ./dist/FSPrinter-linux.rpm
+          fi
+          test ! -e /opt/FSPrinter/resources
+          test -x /usr/bin/fsprinter
+          export HOME=/root
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1920x1080x24' \
+            python3 tool/smoke/smoke.py /usr/bin/fsprinter tickets "$PWD/captura-${{ matrix.format }}-actualizada.png" --electron
       - uses: actions/upload-artifact@v7
         if: always()
         with:

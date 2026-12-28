@@ -18,7 +18,7 @@ CloseApplications=force
 SetupIconFile=..\..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\fsprinter.exe
 OutputDir=..\..\dist
-OutputBaseFilename=FSPrinter-windows-Setup
+OutputBaseFilename=FSPrinter-Setup
 Compression=lzma2
 SolidCompression=yes
 
@@ -35,3 +35,45 @@ Name: "{autodesktop}\FS Printer"; Filename: "{app}\fsprinter.exe"
 
 [Run]
 Filename: "{app}\fsprinter.exe"; Description: "{cm:LaunchProgram,FS Printer}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+{ La app antigua (1.x, hecha con Electron) se instalaba en esta misma carpeta con
+  su propio desinstalador. Si se quedase en la lista de programas, quitarla
+  después borraría también esta app, así que se desinstala antes de copiar nada.
+  Su configuración (%APPDATA%\fsprinter) se conserva: la importa la app nueva. }
+const
+  OldGuid = '5d35906d-fc32-520e-88b6-99097a2168c2';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\';
+
+procedure RemoveElectronApp;
+var
+  Dir, Uninstaller, TempCopy: String;
+  ResultCode: Integer;
+begin
+  if not RegKeyExists(HKCU, UninstallKey + OldGuid) then
+    Exit;
+
+  if RegQueryStringValue(HKCU, 'Software\' + OldGuid, 'InstallLocation', Dir) and (Dir <> '') then
+  begin
+    { Desde una copia y con _?= espera a que termine y puede borrar la carpeta,
+      igual que hacía el actualizador de Electron. /S también cierra la app. }
+    Uninstaller := AddBackslash(Dir) + 'Uninstall FSPrinter.exe';
+    TempCopy := ExpandConstant('{tmp}\old-uninstaller.exe');
+    if FileExists(Uninstaller) and FileCopy(Uninstaller, TempCopy, False) then
+      if not Exec(TempCopy, '/S /KEEP_APP_DATA /currentuser _?=' + Dir, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+        Log('No se pudo ejecutar el desinstalador antiguo: ' + SysErrorMessage(ResultCode))
+      else
+        Log('Desinstalador antiguo terminado con código ' + IntToStr(ResultCode));
+    { Si ha fallado, al menos que no se pueda lanzar más adelante. }
+    DeleteFile(Uninstaller);
+  end;
+
+  RegDeleteKeyIncludingSubkeys(HKCU, UninstallKey + OldGuid);
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\' + OldGuid);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  RemoveElectronApp;
+  Result := '';
+end;

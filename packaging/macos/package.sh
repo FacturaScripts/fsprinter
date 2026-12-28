@@ -25,5 +25,5 @@ ln -s /Applications "$STAGE/Applications"
 hdiutil create -volname 'FS Printer' -srcfolder "$STAGE" -format UDZO -ov \
   dist/FSPrinter-mac-arm64.dmg
 
-cp dist/FSPrinter-mac-arm64.zip dist/FSPrinter-mac-intel-x64.zip
-cp dist/FSPrinter-mac-arm64.dmg dist/FSPrinter-mac-intel-x64.dmg
+cp dist/FSPrinter-mac-arm64.zip dist/FSPrinter-mac-x64.zip
+cp dist/FSPrinter-mac-arm64.dmg dist/FSPrinter-mac-x64.dmg

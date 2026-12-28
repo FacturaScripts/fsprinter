@@ -29,7 +29,8 @@ chmod +x "$TOOLS/appimagetool"
 
 APPDIR="$TOOLS/FSPrinter.AppDir"
 cp -r "$BUNDLE" "$APPDIR"
-cp packaging/linux/fsprinter.desktop "$APPDIR/"
+# el menú de deb y rpm usa la ruta instalada, que en un AppImage no existe
+sed 's|^Exec=.*|Exec=fsprinter|' packaging/linux/fsprinter.desktop > "$APPDIR/fsprinter.desktop"
 cp packaging/linux/fsprinter.png "$APPDIR/fsprinter.png"
 ln -s fsprinter "$APPDIR/AppRun"
 # --appimage-extract-and-run evita depender de FUSE en el servidor de CI

@@ -10,11 +10,10 @@
 
 ## Decisión
 
-`packaging/macos/package.sh` publica el mismo contenido como `FSPrinter-mac-arm64` y `FSPrinter-mac-intel-x64`, y la app se
+`packaging/macos/package.sh` publica el mismo contenido como `FSPrinter-mac-arm64` y `FSPrinter-mac-x64`, y la app se
 llama `FSPrinter.app` para sustituir a la de Electron en Aplicaciones.
 
 ## Consecuencias
 
-El de Intel lleva la palabra `intel` desde el 28/12/2026, a petición de Daniel Fernández. El aviso de actualización de
-Electron lo sigue encontrando (busca `-x64.`), pero el enlace de la web hay que cambiarlo al publicar
-([09](../09-puntos-delicados.md)). Cada descarga pesa lo mismo que la universal.
+Los nombres son los de la 1.5.3 ([0012](0012-transicion-desde-electron.md)): el 28/12/2026 el de Intel llegó a llevar la
+palabra `intel`, pero rompía los enlaces del plugin Tickets. Cada descarga pesa lo mismo que la universal.

@@ -1,6 +1,6 @@
 """Prueba de humo de la app de escritorio ya instalada.
 
-Uso: python smoke.py <ejecutable> <cola de impresión del sistema> <captura.png>
+Uso: python smoke.py <ejecutable> <cola de impresión del sistema> <captura.png> [--electron]
 
 Simula una instalación de FacturaScripts (API del plugin Tickets) y dos
 impresoras RAW, escribe la configuración de la app, la abre y comprueba que cada
@@ -8,6 +8,9 @@ ticket se imprime una sola vez, con los bytes correctos, y queda confirmado:
 
 - Vínculo «red»: impresora de red en 127.0.0.1:9100.
 - Vínculo «sistema»: la cola indicada, que debe reenviar a 127.0.0.1:9101.
+
+Con --electron solo hay un vínculo, el de la cola, y se escribe la configuración de
+la app antigua: comprueba que al actualizar se importa y se sigue imprimiendo.
 
 También comprueba que el aviso por el relay imprime sin esperar al sondeo. Solo
 usa la biblioteca estándar.
@@ -30,7 +33,8 @@ from urllib.parse import parse_qs, urlparse
 
 RELAY = 'https://ai.factura.city/fsprinter/'
 API_PORT = 8124
-LINKS = [('red', 77, 9100), ('sistema', 78, 9101)]
+ELECTRON = '--electron' in sys.argv
+LINKS = [('red', 77, 9100), ('sistema', 78, 9101)][1 if ELECTRON else 0:]
 
 keys = {printer: secrets.token_hex(10) for _, printer, _ in LINKS}
 tickets = {}
@@ -131,6 +135,19 @@ def write_config(queue):
     config_file().write_text(json.dumps(config), encoding='utf-8')
 
 
+def write_electron_config(queue):
+    """Guarda la configuración como la app antigua y quita la de la nueva."""
+    config_file().unlink(missing_ok=True)
+    base = pathlib.Path(os.environ['APPDATA']) if sys.platform == 'win32' else pathlib.Path.home() / '.config'
+    folder = base / 'fsprinter'
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'settings.json').write_text(json.dumps({
+        'printer': {'name': queue, 'len': '42'},
+        'api': {'url': f'http://127.0.0.1:{API_PORT}', 'key': keys[78]},
+        'poll': {'interval': 0},
+    }), encoding='utf-8')
+
+
 def notify(printer):
     """Avisa por el relay, como hace el plugin. En URLs locales el canal lleva la API key."""
     channel = hashlib.md5(f'http://127.0.0.1:{API_PORT}:{keys[printer]}'.encode()).hexdigest()
@@ -175,7 +192,7 @@ def main():
         threading.Thread(target=PrinterServer(('127.0.0.1', port), RawPrinter).serve_forever, daemon=True).start()
     threading.Thread(target=ThreadingHTTPServer(('127.0.0.1', API_PORT), Api).serve_forever, daemon=True).start()
 
-    write_config(queue)
+    (write_electron_config if ELECTRON else write_config)(queue)
     expected = {port: [] for _, _, port in LINKS}
     for _, printer, port in LINKS:
         expected[port].append(b'\x1b@' + add_ticket(printer)[1])
