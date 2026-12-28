@@ -39,6 +39,12 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
   late final TextEditingController _port;
   final Map<PrinterType, List<PrinterRef>> _devices = {};
   final Map<PrinterType, String?> _selectedDevice = {};
+
+  /// Impresora compartida elegida en la red; sustituye a la dirección escrita.
+  PrinterRef? _sharedPrinter;
+
+  /// Usuario del ordenador que comparte la impresora.
+  late final TextEditingController _sharedUser;
   bool _loadingDevices = false;
   bool _checkingPrinter = false;
   String _printerResult = '';
@@ -66,13 +72,22 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
             ? initial!.printer!.address
             : '');
     _port =
-        TextEditingController(text: '${initial?.printer?.port ?? 9100}');
+        TextEditingController(
+            text: initial?.printer?.type == PrinterType.network
+                ? '${initial!.printer!.port}'
+                : '9100');
     _lineLen = TextEditingController(text: '${initial?.lineLen ?? 48}');
     _pollingSeconds = initial?.pollingSeconds ?? 0;
     _sendInit = initial?.sendInit ?? true;
     _connectionOk = initial != null;
 
     final initialPrinter = initial?.printer;
+    _sharedUser = TextEditingController();
+    if (initialPrinter != null && initialPrinter.type == PrinterType.shared) {
+      final uri = Uri.parse(initialPrinter.address);
+      _sharedUser.text = Uri.decodeComponent(uri.userInfo);
+      _sharedPrinter = _withUser(initialPrinter, '');
+    }
     if (initialPrinter != null &&
         initialPrinter.type != PrinterType.network &&
         _transports.contains(initialPrinter.type)) {
@@ -88,7 +103,14 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
   Future<void> _loadDevices() async {
     final transport = _transport;
     setState(() => _loadingDevices = true);
-    final devices = await discoverPrinters(transport);
+    // En red se buscan a la vez las que tienen conexión propia y las que
+    // comparte un ordenador.
+    final results = await Future.wait([
+      discoverPrinters(transport),
+      if (transport == PrinterType.network)
+        discoverPrinters(PrinterType.shared),
+    ]);
+    final devices = results.expand((list) => list).toList();
     if (!mounted) {
       return;
     }
@@ -110,13 +132,14 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
     _apiKey.dispose();
     _host.dispose();
     _port.dispose();
+    _sharedUser.dispose();
     _lineLen.dispose();
     super.dispose();
   }
 
   String _transportLabel(AppLocalizations l10n, PrinterType type) {
     return switch (type) {
-      PrinterType.network => l10n.transportNetwork,
+      PrinterType.network || PrinterType.shared => l10n.transportNetwork,
       PrinterType.spooler => l10n.transportSpooler,
       PrinterType.bluetooth => l10n.transportBluetooth,
       PrinterType.usb => l10n.transportUsb,
@@ -125,7 +148,7 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
 
   IconData _transportIcon(PrinterType type) {
     return switch (type) {
-      PrinterType.network => Icons.lan_outlined,
+      PrinterType.network || PrinterType.shared => Icons.lan_outlined,
       PrinterType.spooler => Icons.print_outlined,
       PrinterType.bluetooth => Icons.bluetooth,
       PrinterType.usb => Icons.usb,
@@ -134,7 +157,7 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
 
   String _transportHelp(AppLocalizations l10n, PrinterType type) {
     return switch (type) {
-      PrinterType.network => l10n.helpNetwork,
+      PrinterType.network || PrinterType.shared => l10n.helpNetwork,
       PrinterType.spooler => l10n.helpSpooler,
       PrinterType.bluetooth => l10n.helpBluetooth,
       PrinterType.usb => l10n.helpUsb,
@@ -312,6 +335,7 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
               labelText: l10n.printerHost,
               hintText: '192.168.1.50',
             ),
+            onChanged: (_) => setState(() => _sharedPrinter = null),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -384,10 +408,12 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
     );
   }
 
-  /// Botón que busca impresoras en la red y lista de las encontradas; al
-  /// tocar una se rellenan su dirección y su puerto.
+  /// Botón que busca impresoras en la red y lista de las encontradas. Al tocar
+  /// una se rellenan su dirección y su puerto o, si la comparte un ordenador,
+  /// queda seleccionada.
   List<Widget> _buildNetworkSearch(
       AppLocalizations l10n, List<PrinterRef> devices) {
+    final shared = _sharedPrinter;
     return [
       OutlinedButton.icon(
         onPressed: _loadingDevices ? null : _loadDevices,
@@ -401,6 +427,14 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
         label: Text(
             _loadingDevices ? l10n.searchingNetwork : l10n.searchNetwork),
       ),
+      // Al editar un vínculo se ve su impresora compartida sin buscar antes.
+      if (shared != null && !devices.any((d) => d.address == shared.address))
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.computer_outlined),
+          title: Text('$shared'),
+          selected: true,
+        ),
       if (!_loadingDevices && _devices.containsKey(PrinterType.network))
         if (devices.isEmpty)
           Padding(
@@ -411,15 +445,36 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
           for (final device in devices)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.print_outlined),
-              title: Text(device.address),
-              selected: device.address == _host.text.trim(),
+              leading: Icon(device.type == PrinterType.shared
+                  ? Icons.computer_outlined
+                  : Icons.print_outlined),
+              title: Text('$device'),
+              subtitle: device.type == PrinterType.shared
+                  ? Text(l10n.sharedByComputer)
+                  : null,
+              selected: device.address == (shared?.address ?? _host.text.trim()),
               onTap: () => setState(() {
-                _host.text = device.address;
-                _port.text = '${device.port}';
+                if (device.type == PrinterType.shared) {
+                  _sharedPrinter = device;
+                  _host.clear();
+                } else {
+                  _sharedPrinter = null;
+                  _host.text = device.address;
+                  _port.text = '${device.port}';
+                }
                 _printerResult = '';
               }),
             ),
+      if (shared != null)
+        TextField(
+          controller: _sharedUser,
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: l10n.sharedUser,
+            helperText: l10n.sharedUserHelp,
+            helperMaxLines: 3,
+          ),
+        ),
     ];
   }
 
@@ -503,8 +558,19 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
     }
   }
 
+  /// Copia de una impresora compartida con [user] en su dirección.
+  static PrinterRef _withUser(PrinterRef printer, String user) => PrinterRef(
+        type: printer.type,
+        address: '${Uri.parse(printer.address).replace(userInfo: Uri.encodeComponent(user))}',
+        port: printer.port,
+        label: printer.label,
+      );
+
   PrinterRef? _buildPrinterRef() {
     if (_transport == PrinterType.network) {
+      if (_sharedPrinter case final shared?) {
+        return _withUser(shared, _sharedUser.text.trim());
+      }
       final host = _host.text.trim();
       final port = int.tryParse(_port.text.trim()) ?? 9100;
       if (host.isEmpty) {

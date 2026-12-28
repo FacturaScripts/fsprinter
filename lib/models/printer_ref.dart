@@ -12,13 +12,16 @@ enum PrinterType {
 
   /// Impresora USB conectada directamente (Android).
   usb,
+
+  /// Impresora compartida en la red por un Mac o un Linux (IPP de CUPS).
+  shared,
 }
 
 /// Referencia a una impresora física: transporte + dirección.
 ///
 /// Según el tipo, [address] contiene la IP/host (network), el nombre de la
-/// impresora en el SO (spooler), la MAC (bluetooth) o el identificador del
-/// dispositivo (usb).
+/// impresora en el SO (spooler), la MAC (bluetooth), el identificador del
+/// dispositivo (usb) o la URI de la cola (shared).
 class PrinterRef {
   /// Transporte con el que se conecta.
   final PrinterType type;

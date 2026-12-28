@@ -219,7 +219,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNetwork =>
-      'Printer with its own network connection (cable or Wi-Fi). Printers plugged into a computer via USB are used from that computer.';
+      'Printer with its own network connection (cable or Wi-Fi), or shared on the network by a Mac or Linux computer.';
 
   @override
   String get helpSpooler =>
@@ -246,6 +246,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPrintersFound => 'No printers found.';
+
+  @override
+  String get sharedByComputer => 'Shared by a computer';
+
+  @override
+  String get sharedUser => 'Computer user';
+
+  @override
+  String get sharedUserHelp =>
+      'Required if a Mac shares it: the account name of a user on that Mac, no password.';
 
   @override
   String get searchNetwork => 'Search for network printers';

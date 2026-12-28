@@ -8,7 +8,7 @@ El servicio tiene que seguir imprimiendo sin la ventana a la vista.
 |---|---|
 | Escritorio | Cerrar la ventana la oculta en la bandeja (`lib/platform/tray_service.dart`). Autoarranque y arranque oculto opcionales. En AppImage se registra la ruta `APPIMAGE`, no el montaje temporal |
 | macOS | Además, `ProcessInfo.beginActivity` contra App Nap (`macos/Runner/AppDelegate.swift`), sin impedir el reposo del equipo |
-| Android | Servicio en primer plano `connectedDevice` (`lib/platform/android_service.dart`), sin el límite horario de `dataSync` en Android 15; pull de respaldo cada 15 min. Push FCM como despertador |
+| Android | Servicio en primer plano `connectedDevice` (`lib/platform/android_service.dart`), sin el límite horario de `dataSync` en Android 15; pull de respaldo cada 15 min. Push FCM como despertador. Ese tipo exige un permiso de conexión: se declara `CHANGE_NETWORK_STATE`, que se concede al instalar, porque con solo los de Bluetooth el servicio no arrancaba para quien imprime por red |
 | iOS | El sistema congela la app. Push FCM (hoy inactivo, ver [09](09-puntos-delicados.md)) y modo kiosco: pantalla siempre encendida |
 
 ### Reconexión

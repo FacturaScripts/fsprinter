@@ -5,10 +5,14 @@ Cada transporte es un `PrinterDriver` que recibe bytes y no los interpreta (`lib
 | Transporte | Windows | macOS | Linux | Android | iOS | Archivo |
 |---|---|---|---|---|---|---|
 | Red TCP (9100) | sí | sí | sí | sí | sí | `network_printer_driver.dart` |
+| Compartida por un Mac o Linux (IPP) | sí | sí | sí | sí | sí | `shared_printer_driver.dart`, `ipp_client.dart` |
 | Sistema (spooler) | winspool | `lp -o raw` | `lp -o raw` | no | no | `spooler_windows_driver.dart`, `spooler_unix_driver.dart` |
 | Bluetooth | por el sistema | por el sistema | por el sistema | clásico | BLE | `bluetooth_driver.dart` |
 | USB directo | por el sistema | por el sistema | por el sistema | sí | no | `usb_android_driver.dart` |
 
+- **Red**: el asistente busca en la subred /24 (`local_network_scanner.dart`) los equipos con el puerto 9100 o el 631
+  abiertos. Solo abre y cierra la conexión: preguntar el modelo imprimiría basura en las que no hablan ESC/POS.
+- **Compartida**: ver [0010](Decisiones/0010-impresoras-compartidas-por-ipp.md).
 - **Windows**: FFI contra `winspool.drv` con tipo de dato `RAW`; sustituye al `RawPrint.exe` de Electron.
 - **CUPS**: fichero temporal por trabajo. Antes de enviar se mira `lpstat -p`; con la cola desactivada `lp` acepta el
   trabajo sin error y no imprime.

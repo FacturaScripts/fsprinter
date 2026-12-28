@@ -23,6 +23,7 @@ múltiples vínculos instalación↔impresora en un mismo dispositivo.
 | Transporte | Win | macOS | Linux | Android | iOS |
 |---|---|---|---|---|---|
 | Red TCP 9100 (RAW/JetDirect) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Compartida en la red por un Mac o Linux (IPP) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Spooler del sistema (impresoras instaladas) | ✅ (winspool) | ✅ (`lp`) | ✅ (`lp`, requiere CUPS) | — | — |
 | Bluetooth | vía spooler | vía spooler | vía spooler | ✅ clásico | ✅ BLE |
 | USB directo | vía spooler | vía spooler | vía spooler | ✅ | — |
@@ -61,21 +62,19 @@ Sin impresora física, apunta un vínculo de red a `127.0.0.1:9100` con
 - **iOS**: deployment target 15.0 (lo exige Firebase). Firma en Xcode:
   abrir `ios/Runner.xcworkspace` → Signing & Capabilities.
 
-### Push FCM (móvil, todavía no operativo)
+### Push FCM (móvil)
 
-Hoy el móvil funciona por WebSocket + polling. El relay de producción aún no
-admite el registro de tokens (`/fsprinter/<canal>/register`) y no hay proyecto
-Firebase. Cuando el relay lo admita, para activar el push:
+Despierta la app cuando el sistema la ha congelado. El proyecto Firebase es
+`fsprinter-facturascripts` y ya está enlazado en Android e iOS.
 
-1. Crear un proyecto Firebase con apps Android e iOS con el bundle id
-   `com.facturascripts.fsprinter`.
-2. Android: `google-services.json` en `android/app/` + plugin
-   `com.google.gms.google-services` en Gradle.
-3. iOS: `GoogleService-Info.plist` en `ios/Runner/` + subir la clave APNs
-   a Firebase.
-4. Relay: copiar la cuenta de servicio a
-   `ai-server/firebase/service-account.json`, definir
-   `FIREBASE_SERVICE_ACCOUNT_FILE` en el `.env` y redesplegar.
+- **Servidor**: ai-server necesita la cuenta de servicio en
+  `firebase/service-account.json` y `FIREBASE_SERVICE_ACCOUNT_FILE` en su
+  `.env`. El soporte está en su rama `fsprinter-flutter`, sin desplegar.
+- **iOS**: además hace falta una cuenta de pago de Apple y subir su clave APNs a
+  Firebase.
+
+Para probar con otro ai-server: `--dart-define=RELAY_HOST=<host>` al compilar la
+app y la constante `FSPRINTER_URL` en el `config.php` de FacturaScripts.
 
 ## Versión y releases
 

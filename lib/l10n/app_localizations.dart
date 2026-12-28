@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpNetwork.
   ///
   /// In es, this message translates to:
-  /// **'Impresora con conexión de red propia (cable o wifi). Las conectadas por USB a un ordenador se usan desde ese ordenador.'**
+  /// **'Impresora con conexión de red propia (cable o wifi), o compartida en la red por un Mac o un Linux.'**
   String get helpNetwork;
 
   /// No description provided for @helpSpooler.
@@ -529,6 +529,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se han encontrado impresoras.'**
   String get noPrintersFound;
+
+  /// No description provided for @sharedByComputer.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartida por un ordenador'**
+  String get sharedByComputer;
+
+  /// No description provided for @sharedUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario del ordenador'**
+  String get sharedUser;
+
+  /// No description provided for @sharedUserHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesario si la comparte un Mac: el nombre de cuenta de un usuario de ese Mac, sin contraseña.'**
+  String get sharedUserHelp;
 
   /// No description provided for @searchNetwork.
   ///

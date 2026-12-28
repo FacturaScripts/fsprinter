@@ -5,6 +5,7 @@ import 'bluetooth_driver.dart';
 import 'network_printer_discovery.dart';
 import 'network_printer_driver.dart';
 import 'printer_driver.dart';
+import 'shared_printer_driver.dart';
 import 'spooler_unix_driver.dart';
 import 'spooler_windows_driver.dart';
 import 'usb_android_driver.dart';
@@ -15,6 +16,8 @@ PrinterDriver driverFor(PrinterRef printer) {
   switch (printer.type) {
     case PrinterType.network:
       return NetworkPrinterDriver(printer);
+    case PrinterType.shared:
+      return SharedPrinterDriver(printer);
     case PrinterType.spooler:
       if (Platform.isWindows) {
         return SpoolerWindowsDriver(printer);
@@ -42,7 +45,8 @@ PrinterDriver driverFor(PrinterRef printer) {
 }
 
 /// Transportes disponibles en la plataforma actual, en orden de aparición
-/// en el asistente.
+/// en el asistente. Las compartidas ([PrinterType.shared]) no aparecen: se
+/// eligen dentro de la red.
 List<PrinterType> availableTransports() {
   return [
     PrinterType.network,
@@ -70,6 +74,8 @@ Future<List<PrinterRef>> discoverPrinters(PrinterType type) {
       return const UsbDiscovery().discover();
     case PrinterType.network:
       return const NetworkPrinterDiscovery().discover();
+    case PrinterType.shared:
+      return const SharedPrinterDiscovery().discover();
   }
 }
 

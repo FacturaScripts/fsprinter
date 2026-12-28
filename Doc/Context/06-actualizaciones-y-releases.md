@@ -19,6 +19,8 @@ El escritorio se actualiza desde la propia app con las releases de GitHub. El m√
   `main`**, y llama a `build.yml`.
 - `.github/workflows/build.yml`: `flutter analyze` y `test`, compila Linux, Windows y macOS con la versi√≥n de
   `FLUTTER_VERSION` (3.44.9) y publica la release cuando ya tiene los binarios.
+- `.github/workflows/smoke.yml`: en cada push a `fsprinter-flutter` compila los instaladores, los instala en equipos
+  limpios y ejecuta `tool/smoke/smoke.py`, que comprueba que cada ticket se imprime una vez y se confirma. No publica.
 - Android e iOS no se compilan en CI.
 
 | Script | Genera en `dist/` |

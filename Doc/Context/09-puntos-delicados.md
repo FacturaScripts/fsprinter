@@ -8,37 +8,47 @@ Trampas, pendientes y límites a 28/12/2026.
   por eso es 2.0.0. `appVersion` y `pubspec.yaml` se cambian a la vez.
 - **Prerelease.** `release.yml` marca prerelease fuera de `main`: `releases/latest` es lo que consulta la app de
   Electron y una release normal de esta rama se ofrecería a todos sus usuarios.
-- **Sin ejecutar.** Los workflows y el empaquetado de Linux y Windows no se han ejecutado nunca.
+- **Release sin estrenar.** Los instaladores de Windows y Linux se compilan y prueban en cada push
+  (`.github/workflows/smoke.yml`), pero `release.yml` no se ha lanzado nunca.
 - **Firma.** La release de Android se firma con la clave de depuración.
-- **Identificadores.** `com.example.fsprinter` en `macos/Runner/Configs/AppInfo.xcconfig`, `linux/CMakeLists.txt` y
-  `windows/runner/Runner.rc`, frente a `com.facturascripts.fsprinter` en Android e iOS. Cambiarlo en macOS mueve las
-  preferencias guardadas.
+- **Icono.** Los instaladores llevan todavía el icono de Flutter.
 
 ## Migración desde Electron
 
 La configuración no se migra. Si en Windows o Linux quedan las dos apps instaladas y abiertas, pueden imprimir cada
 ticket dos veces.
 
-## Push en móvil (no funciona todavía)
+## Push en móvil
 
-- El relay de `main` en ai-server no tiene `/fsprinter/<canal>/register`: responde 404 y la app lo ignora.
-- La implementación está en la rama `fsprinter-flutter` de ai-server, puesta al día con `main` y pasada a `/fsprinter`
-  el 28/12/2026 (decisión 0014 de ese repositorio). Falta fusionarla con `main` y desplegarla.
-- No hay proyecto Firebase configurado.
-- En iOS `aps-environment` está comentado en `ios/Runner/Runner.entitlements` hasta tener cuenta de pago de Apple
-  (`507aadf`).
+- Proyecto Firebase `fsprinter-facturascripts`, enlazado en Android (`google-services.json`) e iOS
+  (`GoogleService-Info.plist`). Esos archivos identifican la app, no son secretos; la clave de la cuenta de servicio
+  sí lo es y vive solo en ai-server (`firebase/service-account.json`, ignorado por git).
+- **Falta en producción:** la rama `fsprinter-flutter` de ai-server tiene `/fsprinter/<canal>/register` y el envío, sin
+  fusionar con `main`. Mientras, `ai.factura.city` responde 404 al registro y la app lo ignora.
+- **iOS sin push:** exige cuenta de pago de Apple (`aps-environment`, comentado en `ios/Runner/Runner.entitlements`,
+  `507aadf`). Sin él, el iPhone deja de recibir avisos al salir de la app o bloquear la pantalla: FacturaScripts muestra
+  un 503 y el ticket sale al volver a abrirla.
 
-Hoy el móvil depende de WebSocket y sondeo.
+## Probar con un ai-server local
+
+La app se compila con `--dart-define=RELAY_HOST=<host>` (tiene que servir por https) y en el `config.php` de
+FacturaScripts se define `FSPRINTER_URL` con `https://<host>/fsprinter/`. Las dos partes deben apuntar al mismo sitio.
+El canal depende de la URL: hay que abrir FacturaScripts con la misma dirección que se puso en el vínculo.
 
 ## Canal en local
 
 En URLs locales el plugin calcula el canal con la API key de la **primera** impresora de la instalación y la app usa
 la del vínculo. Con varias impresoras en localhost las demás no coinciden (también en Electron) y necesitan sondeo.
 
-## Bloqueo entre isolates sin probar en móvil
+## Probado con dispositivos reales (28/12/2026)
 
-El bloqueo que evita duplicados ([0009](Decisiones/0009-bloqueo-de-pull-entre-isolates.md)) está probado con isolates
-reales en los tests, pero no en un Android con el servicio y el push funcionando a la vez.
+- **Android 16 (Xiaomi):** imprime una sola vez aunque el aviso llegue a la vez por WebSocket y push, con la pantalla
+  apagada y con la app quitada de recientes, donde solo la despierta el push. El ahorro de energía profundo no se pudo
+  forzar en ese modelo.
+- **iPhone (iOS):** imprime por red con la app abierta.
+- **Windows y Linux (deb, rpm, AppImage):** `tool/smoke/smoke.py` en equipos de GitHub Actions, con impresoras
+  simuladas. Falta una impresora física.
+- **Sin probar:** Bluetooth, USB directo en Android y etiquetas ZPL.
 
 ## Entorno de compilación
 
@@ -46,10 +56,9 @@ reales en los tests, pero no en un Android con el servicio y el push funcionando
 - Con Xcode 27.3 y Flutter 3.44.4, `flutter build macos --release` falla («FlutterMacOS does not contain
   architectures "arm64 x86_64"»): el `lipo -verify_arch` de Xcode 27 solo admite una arquitectura por llamada.
   Corregido en 3.44.9. La compilación de depuración usa una sola arquitectura y no lo sufre.
-- En el equipo de desarrollo sigue la 3.44.4 en `~/flutter`.
 - El mínimo de macOS subió de 10.15 a **12.0** (`macos/Podfile` y proyecto Xcode) porque Xcode 27 rechaza compilar
   para versiones anteriores, también en los pods (de ahí el `post_install`). Es el mismo que exige Electron 42 en `main`.
-- Verificado el 28/12/2026: la compilación de depuración de macOS funciona, la app arranca, conecta con el relay real
-  y recibe el pong. La de release necesita Flutter 3.44.9 y **no se ha probado** en este equipo.
+- Linux se compila en Ubuntu 22.04 (una glibc más nueva dejaría fuera distribuciones anteriores) y Windows con Visual
+  Studio 2022 (con la 2026 no compilan los plugins que usan `<experimental/coroutine>`).
 - En una copia limpia `flutter pub get` puede fallar al copiar `firebase_messaging` si no existen
   `build/ios/SourcePackages` y `build/macos/SourcePackages`: créalas con `mkdir -p`.
