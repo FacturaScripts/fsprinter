@@ -141,4 +141,30 @@ void main() {
     expect(printers.single.address, _printer.address);
     expect(printers.single.label, 'Impresora de caja (192.168.1.10)');
   });
+
+  test('un equipo con respuestas malformadas no estropea la búsqueda',
+      () async {
+    final printers = await SharedPrinterDiscovery(
+      scanner: LocalNetworkScanner(
+        localAddresses: () async => ['192.168.1.5'],
+        probe: (host, _) async =>
+            const ['.10', '.21', '.22', '.23'].any(host.endsWith),
+      ),
+      clientFactory: () => IppClient(client: MockClient((request) async {
+        return switch (request.url.host) {
+          '192.168.1.10' => _ipp([_queue('Tickets', 'Caja', shared: true)]),
+          // Booleano vacío.
+          '192.168.1.21' =>
+            _ipp([_attribute(0x22, 'printer-is-shared', const [])]),
+          // Nombre de atributo que no es UTF-8.
+          '192.168.1.22' => http.Response.bytes(
+              [1, 1, 0, 0, 0, 0, 0, 1, 4, 0x22, 0, 1, 0xFF, 0, 1, 1, 3], 200),
+          // Más de lo que cabe en una respuesta razonable.
+          _ => http.Response.bytes(Uint8List(2 * 1024 * 1024), 200),
+        };
+      })),
+    ).discover();
+
+    expect(printers.single.label, 'Caja (192.168.1.10)');
+  });
 }

@@ -30,6 +30,10 @@ class IppClient {
   static const _mimeMediaType = 0x49;
   static const _name = 0x42;
 
+  /// Tamaño máximo de una respuesta. Al buscar se pregunta a cualquier equipo
+  /// de la red, y uno que no pare de enviar agotaría la memoria.
+  static const _maxResponseBytes = 1024 * 1024;
+
   final http.Client _client;
 
   /// Tiempo máximo de cada petición.
@@ -128,22 +132,54 @@ class IppClient {
       body.add(data);
     }
 
-    final http.Response response;
+    final int statusCode;
+    final Uint8List response;
     try {
-      response = await _client
-          .post(url,
-              headers: {'Content-Type': 'application/ipp'},
-              body: body.toBytes())
-          .timeout(timeout);
+      (statusCode, response) =
+          await _post(url, body.toBytes()).timeout(timeout);
+    } on PrinterException {
+      rethrow;
     } catch (e) {
       throw PrinterException('No se pudo conectar con ${url.host}: $e');
     }
-    if (response.statusCode != 200) {
+    if (statusCode != 200) {
       throw PrinterException(
-          '${url.host} ha rechazado la petición (HTTP ${response.statusCode}). '
+          '${url.host} ha rechazado la petición (HTTP $statusCode). '
           'Comprueba que la impresora está compartida.');
     }
-    return _parse(response.bodyBytes, url.host);
+    return _parse(response, url.host);
+  }
+
+  /// Envía la petición y lee la respuesta sin pasar de [_maxResponseBytes].
+  Future<(int, Uint8List)> _post(Uri url, Uint8List body) async {
+    final request = http.Request('POST', url)
+      ..headers['Content-Type'] = 'application/ipp'
+      ..bodyBytes = body;
+    final response = await _client.send(request);
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in response.stream) {
+      bytes.add(chunk);
+      if (bytes.length > _maxResponseBytes) {
+        throw PrinterException('Respuesta demasiado grande de ${url.host}');
+      }
+    }
+    return (response.statusCode, bytes.takeBytes());
+  }
+
+  /// Valor de un atributo booleano, o null si falta o está mal formado.
+  static bool? readBool(IppAttributes attributes, String name) {
+    final values = attributes[name];
+    return values != null && values.isNotEmpty && values.first.length == 1
+        ? values.first[0] == 1
+        : null;
+  }
+
+  /// Valor de un atributo entero, o null si falta o está mal formado.
+  static int? readInt(IppAttributes attributes, String name) {
+    final values = attributes[name];
+    return values != null && values.isNotEmpty && values.first.length == 4
+        ? ByteData.sublistView(values.first).getInt32(0)
+        : null;
   }
 
   static List<int> _uint16(int value) => [value >> 8, value & 0xFF];
@@ -181,7 +217,8 @@ class IppClient {
 
         final nameLength = view.getUint16(offset);
         final name =
-            utf8.decode(bytes.sublist(offset + 2, offset + 2 + nameLength));
+            utf8.decode(bytes.sublist(offset + 2, offset + 2 + nameLength),
+                allowMalformed: true);
         offset += 2 + nameLength;
         final valueLength = view.getUint16(offset);
         final value = bytes.sublist(offset + 2, offset + 2 + valueLength);

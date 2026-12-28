@@ -104,11 +104,13 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
     final transport = _transport;
     setState(() => _loadingDevices = true);
     // En red se buscan a la vez las que tienen conexión propia y las que
-    // comparte un ordenador.
+    // comparte un ordenador. Si una búsqueda falla se muestra lo de la otra.
     final results = await Future.wait([
-      discoverPrinters(transport),
-      if (transport == PrinterType.network)
-        discoverPrinters(PrinterType.shared),
+      for (final type in [
+        transport,
+        if (transport == PrinterType.network) PrinterType.shared,
+      ])
+        discoverPrinters(type).catchError((_) => const <PrinterRef>[]),
     ]);
     final devices = results.expand((list) => list).toList();
     if (!mounted) {

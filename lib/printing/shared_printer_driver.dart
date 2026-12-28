@@ -52,12 +52,8 @@ class SharedPrinterDriver implements PrinterDriver {
   }
 
   static bool _isReady(IppAttributes state) {
-    final value = state['printer-state']?.first;
-    final accepting = state['printer-is-accepting-jobs']?.first;
-    final isStopped = value != null &&
-        value.length == 4 &&
-        ByteData.sublistView(value).getInt32(0) == _stopped;
-    return !isStopped && (accepting == null || accepting.first == 1);
+    return IppClient.readInt(state, 'printer-state') != _stopped &&
+        IppClient.readBool(state, 'printer-is-accepting-jobs') != false;
   }
 }
 
@@ -100,7 +96,7 @@ class SharedPrinterDiscovery implements PrinterDiscovery {
 
     return [
       for (final queue in queues)
-        if (queue['printer-is-shared']?.first.first == 1)
+        if (IppClient.readBool(queue, 'printer-is-shared') ?? false)
           if (_text(queue['printer-name']) case final name?)
             PrinterRef(
               type: PrinterType.shared,
