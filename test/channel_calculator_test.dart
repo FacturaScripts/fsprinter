@@ -3,7 +3,7 @@ import 'package:fsprinter/services/channel_calculator.dart';
 
 void main() {
   // Los md5 esperados se han calculado con PHP (misma función que usa el
-  // plugin Tickets en Mc20Printer::channel()).
+  // plugin Tickets en FsPrinter::channel()).
   group('ChannelCalculator.normalize', () {
     test('minúsculas en esquema y host, sin puerto por defecto ni barra final',
         () {
@@ -78,10 +78,14 @@ void main() {
     });
   });
 
+  test('channelSuffix son los 4 últimos caracteres del canal', () {
+    expect(ChannelCalculator.channelSuffix('https://example.com', 'k'), '8ea3');
+  });
+
   test('wsUrl apunta al relay con el canal calculado', () {
     expect(
       ChannelCalculator.wsUrl('https://example.com', 'k'),
-      'wss://ai.factura.city/mc20printer/c984d06aafbecf6bc55569f964148ea3',
+      'wss://ai.factura.city/fsprinter/c984d06aafbecf6bc55569f964148ea3',
     );
   });
 }

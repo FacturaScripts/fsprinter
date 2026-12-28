@@ -7,7 +7,9 @@ import '../models/ticket_job.dart';
 
 /// Error de comunicación con la API de FacturaScripts.
 class FsApiException implements Exception {
+  /// Descripción del error.
   final String message;
+  /// Código HTTP, si el servidor llegó a responder.
   final int? statusCode;
 
   const FsApiException(this.message, {this.statusCode});
@@ -23,9 +25,12 @@ class FsApiException implements Exception {
 /// localización de la impresora por su API key, descarga de tickets
 /// pendientes, marcado como impreso y heartbeat de actividad.
 class FsApiClient {
+  /// URL de la instalación, sin la barra final.
   final String baseUrl;
+  /// API key: va en la cabecera `Token` e identifica la impresora.
   final String apiKey;
   final http.Client _client;
+  /// Tiempo máximo de cada petición.
   final Duration timeout;
 
   FsApiClient({
@@ -146,5 +151,6 @@ class FsApiClient {
     }
   }
 
+  /// Libera el cliente HTTP.
   void close() => _client.close();
 }

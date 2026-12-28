@@ -31,8 +31,10 @@ class _KeepAliveHandler extends TaskHandler {
 /// la pantalla apagada. Usa el tipo `connectedDevice` (sin el límite
 /// horario que Android 15 impone a `dataSync`).
 class AndroidService {
+  /// El servicio en primer plano solo existe en Android.
   static bool get isSupported => Platform.isAndroid;
 
+  /// Configura el canal de notificación y el pull periódico del servicio.
   Future<void> init() async {
     if (!isSupported) {
       return;
@@ -60,6 +62,7 @@ class AndroidService {
     );
   }
 
+  /// Pide permiso de notificaciones y arranca el servicio si no lo estaba.
   Future<void> start() async {
     if (!isSupported) {
       return;
@@ -80,6 +83,7 @@ class AndroidService {
     );
   }
 
+  /// Detiene el servicio.
   Future<void> stop() async {
     if (!isSupported) {
       return;

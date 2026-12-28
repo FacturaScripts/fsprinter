@@ -23,11 +23,17 @@ class PrintQueue {
 
   static const _escInit = [0x1B, 0x40]; // ESC @
 
+  /// Impresora de destino.
   final PrinterDriver driver;
+  /// API con la que se confirman los tickets.
   final FsApiClient api;
+  /// Tickets impresos pendientes de confirmar.
   final UnconfirmedStore unconfirmed;
+  /// Anteponer `ESC @` a cada trabajo.
   final bool sendInit;
+  /// Esperas entre reintentos; hay un intento más que esperas.
   final List<Duration> retryDelays;
+  /// Se llama con el resultado de cada trabajo.
   final void Function(JobLogEntry entry)? onJob;
 
   final Set<int> _inFlight = {};

@@ -23,6 +23,9 @@ void main() {
     String? filePath;
 
     final driver = SpoolerUnixDriver(printer, runner: (cmd, args) async {
+      if (cmd == 'lpstat') {
+        return _result(0, stdout: 'printer EPSON_TM_T20 is idle.');
+      }
       expect(cmd, 'lp');
       capturedArgs = args;
       filePath = args.last;
@@ -52,6 +55,35 @@ void main() {
     );
   });
 
+  test('con la cola desactivada falla sin encolar el trabajo', () async {
+    for (final status in [
+      'printer EPSON_TM_T20 disabled since Mon 28 Dec 2026',
+      'la impresora EPSON_TM_T20 está desactivada desde lun 28 dic 2026',
+    ]) {
+      final driver = SpoolerUnixDriver(printer, runner: (cmd, args) async {
+        expect(cmd, 'lpstat', reason: 'no debe llegar a llamar a lp');
+        return _result(0,
+            stdout: args.first == '-e' ? 'EPSON_TM_T20\n' : status);
+      });
+
+      await expectLater(driver.sendRaw(Uint8List.fromList([1])),
+          throwsA(isA<PrinterException>()));
+      expect(await driver.isAvailable(), isFalse);
+    }
+  });
+
+  test('una impresora llamada "disabled" no se confunde con el estado',
+      () async {
+    const odd = PrinterRef(type: PrinterType.spooler, address: 'disabled_1');
+    var printed = false;
+    final driver = SpoolerUnixDriver(odd, runner: (cmd, args) async {
+      printed = printed || cmd == 'lp';
+      return _result(0, stdout: 'printer disabled_1 is idle.');
+    });
+    await driver.sendRaw(Uint8List.fromList([1]));
+    expect(printed, isTrue);
+  });
+
   test('parseLpstatPrinters extrae un nombre por línea', () {
     const output = 'EPSON_TM_T20\nHP_LaserJet\n\nZebra_GK420d\n';
     expect(SpoolerUnixDriver.parseLpstatPrinters(output),
@@ -61,8 +93,9 @@ void main() {
   test('isAvailable comprueba la impresora contra lpstat -e', () async {
     final driver = SpoolerUnixDriver(printer, runner: (cmd, args) async {
       expect(cmd, 'lpstat');
-      expect(args, ['-e']);
-      return _result(0, stdout: 'OTRA\nEPSON_TM_T20\n');
+      return args.first == '-e'
+          ? _result(0, stdout: 'OTRA\nEPSON_TM_T20\n')
+          : _result(0, stdout: 'printer EPSON_TM_T20 is idle.');
     });
     expect(await driver.isAvailable(), isTrue);
 

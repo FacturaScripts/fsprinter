@@ -12,8 +12,9 @@ import 'printer_driver.dart';
 /// identificador del dispositivo (iOS).
 ///
 /// El plugin mantiene una única conexión Bluetooth global, así que la
-/// conexión se establece por trabajo y el mutex por impresora de la cola
-/// evita solapamientos.
+/// conexión se establece por trabajo. El mutex de la cola evita
+/// solapamientos entre trabajos de una misma impresora, no entre dos
+/// impresoras Bluetooth distintas.
 class BluetoothDriver implements PrinterDriver {
   /// Tamaño de los bloques de escritura: las térmicas Bluetooth suelen
   /// perder datos con escrituras grandes de una sola vez.

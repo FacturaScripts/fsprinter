@@ -144,6 +144,7 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
   Map<int, String> _pollingOptions(AppLocalizations l10n) {
     return {
       0: l10n.pollingWsOnly,
+      15: l10n.pollingEvery15s,
       30: l10n.pollingEvery30s,
       60: l10n.pollingEvery1m,
       120: l10n.pollingEvery2m,

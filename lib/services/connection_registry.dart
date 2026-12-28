@@ -5,6 +5,7 @@ import '../models/link_config.dart';
 import '../models/link_status.dart';
 import 'connection_manager.dart';
 
+/// Crea el manager de un vínculo; los tests lo sustituyen.
 typedef ManagerFactory = ConnectionManager Function(
     LinkConfig config, void Function(LinkStatus status) onStatus);
 
@@ -13,6 +14,7 @@ typedef ManagerFactory = ConnectionManager Function(
 /// los nuevos, reinicia los que cambiaron de configuración y para los
 /// eliminados o pausados.
 class ConnectionRegistry {
+  /// Fábrica de managers.
   final ManagerFactory factory;
 
   final Map<String, ConnectionManager> _managers = {};
@@ -23,6 +25,7 @@ class ConnectionRegistry {
 
   ConnectionRegistry({required this.factory});
 
+  /// Ajusta los managers en marcha a la lista de vínculos [links].
   Future<void> sync(List<LinkConfig> links) async {
     if (_disposed) {
       return;
@@ -70,7 +73,15 @@ class ConnectionRegistry {
         .map((event) => event.$2);
   }
 
+  /// Manager del vínculo [id], o null si no está en marcha.
   ConnectionManager? managerFor(String id) => _managers[id];
+
+  /// Rehace las conexiones con el relay de todos los vínculos activos.
+  void reconnectAll() {
+    for (final manager in _managers.values) {
+      manager.reconnect();
+    }
+  }
 
   void _emit(String id, LinkStatus status) {
     if (_disposed) {
@@ -85,6 +96,7 @@ class ConnectionRegistry {
   String _signature(LinkConfig config) =>
       '${jsonEncode(config.toJson())}:${config.apiKey}';
 
+  /// Para todos los managers y cierra el flujo de estados.
   Future<void> dispose() async {
     _disposed = true;
     for (final manager in _managers.values) {

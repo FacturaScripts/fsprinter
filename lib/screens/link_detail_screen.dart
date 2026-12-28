@@ -8,11 +8,14 @@ import '../models/link_status.dart';
 import '../printing/driver_factory.dart';
 import '../printing/test_ticket.dart';
 import '../providers/providers.dart';
+import '../providers/update_provider.dart';
+import '../services/channel_calculator.dart';
 import 'link_wizard/wizard_screen.dart';
 import 'widgets/link_card.dart' show wsStateLabel;
 
 /// Detalle de un vínculo: estado en vivo, log de trabajos y acciones.
 class LinkDetailScreen extends ConsumerWidget {
+  /// Id del vínculo que se muestra.
   final String linkId;
 
   const LinkDetailScreen({super.key, required this.linkId});
@@ -77,6 +80,12 @@ class LinkDetailScreen extends ConsumerWidget {
                 icon: Icon(link.enabled ? Icons.pause : Icons.play_arrow),
                 label: Text(link.enabled ? l10n.pause : l10n.resume),
               ),
+              if (status.updateRequired)
+                FilledButton.icon(
+                  onPressed: openDownloadPage,
+                  icon: const Icon(Icons.system_update_alt),
+                  label: Text(l10n.updateDownload),
+                ),
             ],
           ),
           const SizedBox(height: 16),
@@ -158,6 +167,10 @@ class _InfoCard extends StatelessWidget {
       (
         l10n.infoState,
         link.enabled ? wsStateLabel(l10n, status.wsState) : l10n.paused
+      ),
+      (
+        l10n.infoChannel,
+        '…${ChannelCalculator.channelSuffix(link.apiUrl, link.apiKey)}'
       ),
       if (status.printerId != null)
         (l10n.infoPrinterId, '${status.printerId}'),

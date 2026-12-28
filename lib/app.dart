@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'l10n/l10n.dart';
 import 'screens/home_screen.dart';
 
+/// Raíz de la app: tema claro y oscuro, localización y pantalla principal.
 class FsPrinterApp extends StatelessWidget {
   const FsPrinterApp({super.key});
 

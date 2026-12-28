@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -14,6 +15,7 @@ import '../services/connection_manager.dart';
 import '../services/connection_registry.dart';
 import '../services/fs_api_client.dart';
 import '../services/push_listener.dart';
+import '../services/reconnect_watcher.dart';
 import '../services/settings_repository.dart';
 import '../services/stores.dart';
 import '../services/unconfirmed_store.dart';
@@ -21,6 +23,7 @@ import '../services/unconfirmed_store.dart';
 /// Almacenes reales; los tests los sobrescriben con versiones en memoria.
 final keyValueStoreProvider = Provider<KeyValueStore>((ref) => PrefsStore());
 
+/// Almacén de las API keys según la plataforma.
 final secretStoreProvider = Provider<SecretStore>((ref) {
   // En escritorio el llavero del sistema (macOS) requiere firmar con un
   // certificado de desarrollo; para no depender de ello, las API keys se
@@ -32,6 +35,7 @@ final secretStoreProvider = Provider<SecretStore>((ref) {
   return SecureSecretStore();
 });
 
+/// Persistencia de los vínculos.
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return SettingsRepository(
     store: ref.watch(keyValueStoreProvider),
@@ -39,6 +43,7 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   );
 });
 
+/// Registro de conexiones activas de toda la app.
 final registryProvider = Provider<ConnectionRegistry>((ref) {
   final store = ref.watch(keyValueStoreProvider);
   final registry = ConnectionRegistry(
@@ -78,18 +83,21 @@ class LinksNotifier extends AsyncNotifier<List<LinkConfig>> {
     return links;
   }
 
+  /// Crea o actualiza un vínculo.
   Future<void> save(LinkConfig link) async {
     final repo = ref.read(settingsRepositoryProvider);
     await repo.saveLink(link);
     await _reload(repo);
   }
 
+  /// Elimina un vínculo.
   Future<void> remove(String id) async {
     final repo = ref.read(settingsRepositoryProvider);
     await repo.deleteLink(id);
     await _reload(repo);
   }
 
+  /// Pausa o reanuda un vínculo.
   Future<void> setEnabled(String id, bool enabled) async {
     final current = state.value ?? [];
     final index = current.indexWhere((l) => l.id == id);
@@ -121,6 +129,7 @@ class LinksNotifier extends AsyncNotifier<List<LinkConfig>> {
   }
 }
 
+/// Vínculos configurados.
 final linksProvider =
     AsyncNotifierProvider<LinksNotifier, List<LinkConfig>>(LinksNotifier.new);
 
@@ -141,6 +150,24 @@ final pushListenerProvider = Provider<PushListener>((ref) {
   });
 });
 
+/// Rehace las conexiones con el relay al volver de la suspensión o cambiar de
+/// red. Se observa desde la Home para que esté activo con la app abierta.
+final reconnectWatcherProvider = Provider<ReconnectWatcher>((ref) {
+  final registry = ref.watch(registryProvider);
+  final watcher = ReconnectWatcher(onReconnect: registry.reconnectAll);
+  watcher.start();
+  ref.onDispose(watcher.dispose);
+
+  if (Platform.isAndroid || Platform.isIOS) {
+    // Al volver a primer plano se comprueba sin esperar al siguiente ciclo.
+    // En escritorio no hace falta: la app sigue activa en la bandeja.
+    final lifecycle = AppLifecycleListener(onResume: watcher.check);
+    ref.onDispose(lifecycle.dispose);
+  }
+  return watcher;
+});
+
+/// Servicio en primer plano de Android.
 final androidServiceProvider =
     Provider<AndroidService>((ref) => AndroidService());
 
@@ -170,17 +197,19 @@ final mobileBootstrapProvider = FutureProvider<void>((ref) async {
   }
 });
 
+/// Persistencia de los ajustes globales.
 final appSettingsRepositoryProvider = Provider<AppSettingsRepository>((ref) {
   return AppSettingsRepository(store: ref.watch(keyValueStoreProvider));
 });
 
-/// Ajustes globales de la app (autoarranque, arrancar oculto).
+/// Ajustes globales de la app (autoarranque, arrancar oculto, modo kiosco).
 class AppSettingsNotifier extends AsyncNotifier<AppSettings> {
   @override
   Future<AppSettings> build() {
     return ref.watch(appSettingsRepositoryProvider).load();
   }
 
+  /// Activa o desactiva el arranque al iniciar sesión.
   Future<void> setLaunchAtStartup(bool enabled) async {
     // El registro en el SO solo aplica en escritorio.
     if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
@@ -193,10 +222,12 @@ class AppSettingsNotifier extends AsyncNotifier<AppSettings> {
     await _save((s) => s.copyWith(launchAtStartup: enabled));
   }
 
+  /// Guarda si la app arranca oculta en la bandeja.
   Future<void> setStartHidden(bool enabled) async {
     await _save((s) => s.copyWith(startHidden: enabled));
   }
 
+  /// Activa o desactiva la pantalla siempre encendida (móvil).
   Future<void> setKioskMode(bool enabled) async {
     if (Platform.isAndroid || Platform.isIOS) {
       if (enabled) {
@@ -216,6 +247,7 @@ class AppSettingsNotifier extends AsyncNotifier<AppSettings> {
   }
 }
 
+/// Ajustes globales de la app.
 final appSettingsProvider =
     AsyncNotifierProvider<AppSettingsNotifier, AppSettings>(
         AppSettingsNotifier.new);

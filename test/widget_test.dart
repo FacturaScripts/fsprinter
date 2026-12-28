@@ -3,16 +3,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsprinter/app.dart';
 import 'package:fsprinter/providers/providers.dart';
+import 'package:fsprinter/providers/update_provider.dart';
 import 'package:fsprinter/services/stores.dart';
+import 'package:fsprinter/services/update_service.dart';
+
+/// Servicio de actualizaciones que responde siempre lo mismo, sin red.
+class _FakeUpdateService extends UpdateService {
+  final UpdateInfo? info;
+
+  _FakeUpdateService(this.info);
+
+  @override
+  Future<UpdateInfo?> check({String? currentVersion, UpdateTarget? target}) async =>
+      info;
+}
 
 // El entorno de test usa la locale en_US, así que se comprueban los
 // textos en inglés.
 void main() {
-  Widget buildApp() {
+  Widget buildApp({UpdateInfo? update}) {
     return ProviderScope(
       overrides: [
         keyValueStoreProvider.overrideWithValue(MemoryStore()),
         secretStoreProvider.overrideWithValue(MemorySecretStore()),
+        updateServiceProvider.overrideWithValue(_FakeUpdateService(update)),
       ],
       child: const FsPrinterApp(),
     );
@@ -35,5 +49,18 @@ void main() {
 
     expect(find.text('New link'), findsOneWidget);
     expect(find.text('FacturaScripts installation'), findsOneWidget);
+  });
+
+  testWidgets('avisa de una versión nueva solo si la hay', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('new version'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+        buildApp(update: const UpdateInfo(version: '9.0.0')));
+    await tester.pumpAndSettle();
+    expect(find.text('A new version is available: 9.0.0'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
   });
 }

@@ -10,6 +10,7 @@ class NetworkPrinterDriver implements PrinterDriver {
   @override
   final PrinterRef printer;
 
+  /// Tiempo máximo para abrir la conexión.
   final Duration connectTimeout;
 
   const NetworkPrinterDriver(

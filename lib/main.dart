@@ -10,6 +10,8 @@ import 'platform/tray_service.dart';
 import 'services/app_settings_repository.dart';
 import 'services/stores.dart';
 
+/// Arranque de la app. En escritorio registra el autoarranque y prepara la
+/// ventana y la bandeja antes de pintar la interfaz.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -17,12 +19,14 @@ void main() async {
     final packageInfo = await PackageInfo.fromPlatform();
     launchAtStartup.setup(
       appName: packageInfo.appName,
-      appPath: Platform.resolvedExecutable,
+      // Dentro de un AppImage el ejecutable está en un montaje temporal que
+      // cambia en cada arranque: hay que registrar el propio AppImage.
+      appPath: Platform.environment['APPIMAGE'] ?? Platform.resolvedExecutable,
     );
 
     final settings =
         await AppSettingsRepository(store: PrefsStore()).load();
-    await TrayService().init(startHidden: settings.startHidden);
+    await TrayService.instance.init(startHidden: settings.startHidden);
   }
 
   runApp(const ProviderScope(child: FsPrinterApp()));

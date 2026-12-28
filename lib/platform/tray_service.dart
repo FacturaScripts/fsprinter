@@ -4,15 +4,25 @@ import 'dart:ui' show Size;
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../app_version.dart';
+
 /// Comportamiento de escritorio: cerrar la ventana la oculta a la bandeja
 /// del sistema (la app sigue imprimiendo en segundo plano) y el icono de
 /// bandeja permite mostrarla de nuevo o salir del todo.
 class TrayService with TrayListener, WindowListener {
+  /// Instancia única: la ventana y la bandeja son globales de la app.
+  static final TrayService instance = TrayService._();
+
+  TrayService._();
+
+  /// La bandeja solo existe en escritorio.
   static bool get isSupported =>
       Platform.isWindows || Platform.isMacOS || Platform.isLinux;
 
   bool _initialized = false;
 
+  /// Prepara la ventana y el icono de bandeja. Con [startHidden] la ventana no
+  /// se muestra.
   Future<void> init({bool startHidden = false}) async {
     if (!isSupported || _initialized) {
       return;
@@ -39,7 +49,7 @@ class TrayService with TrayListener, WindowListener {
     ]));
 
     const options = WindowOptions(
-      title: 'FS Printer',
+      title: 'FS Printer $appVersion',
       size: Size(560, 720),
       minimumSize: Size(420, 520),
       center: true,
@@ -59,7 +69,8 @@ class TrayService with TrayListener, WindowListener {
     await windowManager.focus();
   }
 
-  Future<void> _quit() async {
+  /// Cierra la app del todo, sin dejarla en la bandeja.
+  Future<void> quit() async {
     await windowManager.setPreventClose(false);
     await trayManager.destroy();
     await windowManager.destroy();
@@ -93,7 +104,7 @@ class TrayService with TrayListener, WindowListener {
       case 'show':
         await _showWindow();
       case 'quit':
-        await _quit();
+        await quit();
     }
   }
 }

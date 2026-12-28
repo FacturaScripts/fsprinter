@@ -16,6 +16,7 @@ class AppSettings {
     this.kioskMode = false,
   });
 
+  /// Copia de los ajustes con los valores indicados cambiados.
   AppSettings copyWith(
       {bool? launchAtStartup, bool? startHidden, bool? kioskMode}) {
     return AppSettings(
@@ -25,12 +26,14 @@ class AppSettings {
     );
   }
 
+  /// Serializa los ajustes para guardarlos.
   Map<String, dynamic> toJson() => {
         'launchAtStartup': launchAtStartup,
         'startHidden': startHidden,
         'kioskMode': kioskMode,
       };
 
+  /// Reconstruye los ajustes; lo que falte toma su valor por defecto.
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
       launchAtStartup: json['launchAtStartup'] as bool? ?? false,

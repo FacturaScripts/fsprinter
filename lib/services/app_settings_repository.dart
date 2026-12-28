@@ -7,10 +7,12 @@ import 'stores.dart';
 class AppSettingsRepository {
   static const _key = 'app_settings';
 
+  /// Almacén donde se guardan los ajustes.
   final KeyValueStore store;
 
   const AppSettingsRepository({required this.store});
 
+  /// Ajustes guardados; los de por defecto si no hay o están corruptos.
   Future<AppSettings> load() async {
     final raw = await store.getString(_key);
     if (raw == null || raw.isEmpty) {
@@ -28,6 +30,7 @@ class AppSettingsRepository {
     }
   }
 
+  /// Guarda los ajustes.
   Future<void> save(AppSettings settings) async {
     await store.setString(_key, jsonEncode(settings.toJson()));
   }

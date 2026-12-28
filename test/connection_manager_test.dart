@@ -142,7 +142,7 @@ void main() {
       // El manager calcula la URL real del relay; el test la sustituye
       // por el relay local conservando el resto del ciclo.
       wsFactory: (url, onNudge) => WsListener(
-        url: 'ws://127.0.0.1:${relay.port}/mc20printer/x',
+        url: 'ws://127.0.0.1:${relay.port}/fsprinter/x',
         onNudge: onNudge,
       ),
     );
@@ -201,7 +201,7 @@ void main() {
       driver: driver,
       statuses: statuses,
       wsFactory: (url, onNudge) => WsListener(
-        url: 'ws://127.0.0.1:${relay.port}/mc20printer/x',
+        url: 'ws://127.0.0.1:${relay.port}/fsprinter/x',
         onNudge: onNudge,
       ),
     );
@@ -218,6 +218,38 @@ void main() {
     expect(entry.message, contains('versión más reciente'));
     expect(statuses.last.updateRequired, isTrue,
         reason: 'la UI debe mostrar el aviso de actualización');
+
+    await manager.dispose();
+    await relay.stop();
+  });
+
+  test('al reconectar imprime los tickets cuyo aviso se perdió', () async {
+    final relay = FakeRelay();
+    await relay.start();
+
+    final server = FakeFsServer(apiKey: apiKey);
+    final driver = CapturingDriver();
+    final manager = buildManager(
+      server: server,
+      driver: driver,
+      statuses: [],
+      wsFactory: (url, onNudge) => WsListener(
+        url: 'ws://127.0.0.1:${relay.port}/fsprinter/x',
+        onNudge: onNudge,
+      ),
+    );
+
+    manager.start();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    // El ticket llega sin aviso: el relay no tenía a quién enviárselo.
+    server.pendingTickets = [
+      {'id': 9, 'body': 'SG9sYQ==', 'base64': true, 'appversion': 1},
+    ];
+    manager.reconnect();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(driver.sent, hasLength(1));
 
     await manager.dispose();
     await relay.stop();

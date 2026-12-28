@@ -7,11 +7,17 @@ import 'printer_ref.dart';
 /// impresora física asignada. La API key no se serializa aquí: se guarda
 /// aparte en almacenamiento seguro, indexada por [id].
 class LinkConfig {
+  /// Identificador local del vínculo.
   final String id;
+  /// Nombre que da el usuario; puede estar vacío.
   final String name;
+  /// URL de la instalación de FacturaScripts.
   final String apiUrl;
+  /// API key de la impresora en el plugin Tickets.
   final String apiKey;
+  /// Impresora física asignada, o null si aún no la tiene.
   final PrinterRef? printer;
+  /// Caracteres por línea; se envía a FacturaScripts en el heartbeat.
   final int lineLen;
 
   /// Segundos entre pulls de respaldo; 0 = solo WebSocket/push.
@@ -21,6 +27,7 @@ class LinkConfig {
   /// como hace mc20printer. Desactivar para formatos como ZPL.
   final bool sendInit;
 
+  /// Los vínculos pausados no se conectan ni imprimen.
   final bool enabled;
 
   const LinkConfig({
@@ -35,6 +42,7 @@ class LinkConfig {
     this.enabled = true,
   });
 
+  /// Copia del vínculo, con el mismo [id], cambiando lo indicado.
   LinkConfig copyWith({
     String? name,
     String? apiUrl,
@@ -70,6 +78,7 @@ class LinkConfig {
         'enabled': enabled,
       };
 
+  /// Reconstruye el vínculo; la [apiKey] se pasa aparte.
   factory LinkConfig.fromJson(Map<String, dynamic> json, {String apiKey = ''}) {
     return LinkConfig(
       id: json['id'] as String,

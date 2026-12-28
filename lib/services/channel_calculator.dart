@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 /// Cálculo del canal del relay de impresión.
 ///
 /// Debe producir EXACTAMENTE el mismo resultado que el plugin Tickets
-/// (`Lib/Mc20Printer.php`) y que mc20printer (`src/index.js`), porque el
+/// (`Lib/FsPrinter.php`), porque el
 /// canal es el punto de encuentro entre la instalación y la app:
 ///
 ///   canal = md5(url_normalizada)
@@ -14,12 +14,14 @@ import 'package:crypto/crypto.dart';
 /// Normalización: esquema y host en minúsculas, sin puertos por defecto
 /// (80/443), se conserva el path y se elimina la barra final.
 class ChannelCalculator {
-  static const relayBaseUrl = 'https://ai.factura.city/mc20printer/';
-  static const relayWsBaseUrl = 'wss://ai.factura.city/mc20printer/';
+  /// Base HTTP del relay.
+  static const relayBaseUrl = 'https://ai.factura.city/fsprinter/';
+  /// Base WebSocket del relay.
+  static const relayWsBaseUrl = 'wss://ai.factura.city/fsprinter/';
 
   static const _localHosts = ['localhost', '127.0.0.1', '[::1]', '::1'];
 
-  /// Réplica de `Mc20Printer::normalize()`. Si la URL no tiene esquema o
+  /// Réplica de `FsPrinter::normalize()`. Si la URL no tiene esquema o
   /// host se devuelve tal cual (recortada), igual que el PHP.
   static String normalize(String url) {
     final trimmed = url.trim();
@@ -61,7 +63,7 @@ class ChannelCalculator {
     return result;
   }
 
-  /// Réplica de `Mc20Printer::isLocalhost()`.
+  /// Réplica de `FsPrinter::isLocalhost()`.
   static bool isLocalhost(String url) {
     final Uri uri;
     try {
@@ -88,6 +90,13 @@ class ChannelCalculator {
       input += ':$apiKey';
     }
     return md5.convert(utf8.encode(input)).toString();
+  }
+
+  /// Últimos 4 caracteres del canal. FacturaScripts muestra los mismos en el
+  /// plugin Tickets, para comprobar a simple vista que coinciden.
+  static String channelSuffix(String apiUrl, String apiKey) {
+    final value = channel(apiUrl, apiKey);
+    return value.substring(value.length - 4);
   }
 
   /// URL del WebSocket del relay para una instalación.

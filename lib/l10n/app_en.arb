@@ -38,6 +38,7 @@
   "infoUrl": "URL",
   "infoPrinter": "Printer",
   "infoState": "State",
+  "infoChannel": "Channel",
   "infoPrinterId": "Printer ID in FS",
   "infoLastActivity": "Last activity",
   "infoLineLen": "Characters per line",
@@ -85,6 +86,7 @@
   "lineLenHelp": "48 for 80 mm paper, 32 for 58 mm paper",
   "pollingLabel": "Backup polling",
   "pollingWsOnly": "Instant notification only (WebSocket)",
+  "pollingEvery15s": "Every 15 seconds",
   "pollingEvery30s": "Every 30 seconds",
   "pollingEvery1m": "Every minute",
   "pollingEvery2m": "Every 2 minutes",
@@ -121,5 +123,14 @@
   "importAction": "Import",
   "importedLinks": "{count} links imported",
   "importInvalid": "The text is not a valid configuration",
-  "close": "Close"
+  "close": "Close",
+
+  "versionTitle": "Version",
+  "updateAvailable": "A new version is available: {version}",
+  "updateDownload": "Download",
+  "updateRetry": "Retry",
+  "updateDownloading": "Downloading update… {percent}%",
+  "updateInstalling": "Download complete. Opening the installer and closing the app…",
+  "updateRestarting": "Download complete. Restarting with the new version…",
+  "updateFailed": "Update failed: {error}"
 }

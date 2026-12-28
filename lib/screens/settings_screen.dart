@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../app_version.dart';
 import '../l10n/l10n.dart';
 import '../models/app_settings.dart';
 import '../providers/providers.dart';
@@ -82,6 +83,12 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.importConfigTitle),
             subtitle: Text(l10n.importConfigHelp),
             onTap: () => _importConfig(context, ref),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.versionTitle),
+            subtitle: const Text(appVersion),
           ),
         ],
       ),

@@ -9,6 +9,13 @@ class _FakeRelay {
   late HttpServer _server;
   final _sockets = <WebSocket>[];
 
+  /// Responde con pong a los pings, como el relay actual.
+  bool sendsPong = true;
+
+  /// Pings recibidos y conexiones aceptadas.
+  int pings = 0;
+  int connections = 0;
+
   int get port => _server.port;
 
   Future<void> start() async {
@@ -16,7 +23,15 @@ class _FakeRelay {
     _server.listen((request) async {
       final socket = await WebSocketTransformer.upgrade(request);
       _sockets.add(socket);
-      socket.listen((_) {});
+      connections++;
+      socket.listen((message) {
+        if (message == '{"action":"ping"}') {
+          pings++;
+          if (sendsPong) {
+            socket.add('{"action":"pong"}');
+          }
+        }
+      });
     });
   }
 
@@ -34,6 +49,8 @@ class _FakeRelay {
   }
 
   Future<void> stop() async {
+    // Un ping que llegue durante el cierre ya no se puede responder.
+    sendsPong = false;
     await closeClients();
     await _server.close(force: true);
   }
@@ -46,7 +63,7 @@ void main() {
 
     final nudges = <int>[];
     final listener = WsListener(
-      url: 'ws://127.0.0.1:${relay.port}/mc20printer/abc',
+      url: 'ws://127.0.0.1:${relay.port}/fsprinter/abc',
       onNudge: () => nudges.add(1),
     );
 
@@ -69,7 +86,7 @@ void main() {
     await relay.start();
 
     final listener = WsListener(
-      url: 'ws://127.0.0.1:${relay.port}/mc20printer/abc',
+      url: 'ws://127.0.0.1:${relay.port}/fsprinter/abc',
       onNudge: () {},
       reconnectDelay: const Duration(milliseconds: 100),
     );
@@ -99,7 +116,7 @@ void main() {
 
     var nudges = 0;
     final listener = WsListener(
-      url: 'ws://127.0.0.1:${relay.port}/mc20printer/abc',
+      url: 'ws://127.0.0.1:${relay.port}/fsprinter/abc',
       onNudge: () => nudges++,
       reconnectDelay: const Duration(milliseconds: 50),
     );
@@ -117,5 +134,59 @@ void main() {
     expect(listener.state, WsState.disconnected);
 
     await relay.stop();
+  });
+
+  group('heartbeat', () {
+    late _FakeRelay relay;
+    late WsListener listener;
+    late int nudges;
+
+    setUp(() async {
+      relay = _FakeRelay();
+      await relay.start();
+      nudges = 0;
+      listener = WsListener(
+        url: 'ws://127.0.0.1:${relay.port}/fsprinter/abc',
+        onNudge: () => nudges++,
+        pingInterval: const Duration(milliseconds: 50),
+        pongTimeout: const Duration(milliseconds: 50),
+      );
+    });
+
+    tearDown(() async {
+      await listener.dispose();
+      await relay.stop();
+    });
+
+    Future<void> connectAndWait() async {
+      listener.connect();
+      await listener.stateStream.firstWhere((s) => s == WsState.connected);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
+
+    test('el pong mantiene la conexión y no cuenta como aviso', () async {
+      await connectAndWait();
+
+      expect(relay.pings, greaterThan(1));
+      expect(relay.connections, 1);
+      expect(nudges, 0);
+    });
+
+    test('si el pong deja de llegar abre una conexión nueva', () async {
+      await connectAndWait();
+
+      relay.sendsPong = false;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+
+      expect(relay.connections, greaterThan(1));
+    });
+
+    test('con un relay que nunca envía pong no reconecta', () async {
+      relay.sendsPong = false;
+      await connectAndWait();
+
+      expect(relay.pings, greaterThan(1));
+      expect(relay.connections, 1);
+    });
   });
 }

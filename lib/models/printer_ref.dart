@@ -20,9 +20,13 @@ enum PrinterType {
 /// impresora en el SO (spooler), la MAC (bluetooth) o el identificador del
 /// dispositivo (usb).
 class PrinterRef {
+  /// Transporte con el que se conecta.
   final PrinterType type;
+  /// Dirección, cuyo formato depende de [type].
   final String address;
+  /// Puerto TCP; solo se usa en impresoras de red.
   final int port;
+  /// Nombre que se muestra al usuario.
   final String label;
 
   const PrinterRef({
@@ -36,6 +40,7 @@ class PrinterRef {
   /// aunque la usen varios vínculos.
   String get key => '${type.name}:$address:$port';
 
+  /// Reconstruye la referencia; un tipo desconocido se toma como de red.
   factory PrinterRef.fromJson(Map<String, dynamic> json) {
     return PrinterRef(
       type: PrinterType.values.firstWhere(
@@ -48,6 +53,7 @@ class PrinterRef {
     );
   }
 
+  /// Serializa la referencia para guardarla.
   Map<String, dynamic> toJson() => {
         'type': type.name,
         'address': address,

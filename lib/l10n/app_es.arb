@@ -43,6 +43,7 @@
   "infoUrl": "URL",
   "infoPrinter": "Impresora",
   "infoState": "Estado",
+  "infoChannel": "Canal",
   "infoPrinterId": "Nº impresora en FS",
   "infoLastActivity": "Última actividad",
   "infoLineLen": "Caracteres por línea",
@@ -93,6 +94,7 @@
   "lineLenHelp": "48 para papel de 80 mm, 32 para papel de 58 mm",
   "pollingLabel": "Comprobación de respaldo",
   "pollingWsOnly": "Solo aviso instantáneo (WebSocket)",
+  "pollingEvery15s": "Cada 15 segundos",
   "pollingEvery30s": "Cada 30 segundos",
   "pollingEvery1m": "Cada minuto",
   "pollingEvery2m": "Cada 2 minutos",
@@ -130,5 +132,17 @@
   "importedLinks": "{count} vínculos importados",
   "@importedLinks": {"placeholders": {"count": {"type": "int"}}},
   "importInvalid": "El texto no es una configuración válida",
-  "close": "Cerrar"
+  "close": "Cerrar",
+
+  "versionTitle": "Versión",
+  "updateAvailable": "Hay una nueva versión disponible: {version}",
+  "@updateAvailable": {"placeholders": {"version": {"type": "String"}}},
+  "updateDownload": "Descargar",
+  "updateRetry": "Reintentar",
+  "updateDownloading": "Descargando actualización… {percent} %",
+  "@updateDownloading": {"placeholders": {"percent": {"type": "int"}}},
+  "updateInstalling": "Descarga completada. Abriendo el instalador y cerrando la app…",
+  "updateRestarting": "Descarga completada. Reiniciando con la nueva versión…",
+  "updateFailed": "Error al actualizar: {error}",
+  "@updateFailed": {"placeholders": {"error": {"type": "String"}}}
 }

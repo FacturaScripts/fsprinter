@@ -125,6 +125,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get infoState => 'Estado';
 
   @override
+  String get infoChannel => 'Canal';
+
+  @override
   String get infoPrinterId => 'Nº impresora en FS';
 
   @override
@@ -274,6 +277,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pollingWsOnly => 'Solo aviso instantáneo (WebSocket)';
 
   @override
+  String get pollingEvery15s => 'Cada 15 segundos';
+
+  @override
   String get pollingEvery30s => 'Cada 30 segundos';
 
   @override
@@ -388,4 +394,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get close => 'Cerrar';
+
+  @override
+  String get versionTitle => 'Versión';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Hay una nueva versión disponible: $version';
+  }
+
+  @override
+  String get updateDownload => 'Descargar';
+
+  @override
+  String get updateRetry => 'Reintentar';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Descargando actualización… $percent %';
+  }
+
+  @override
+  String get updateInstalling =>
+      'Descarga completada. Abriendo el instalador y cerrando la app…';
+
+  @override
+  String get updateRestarting =>
+      'Descarga completada. Reiniciando con la nueva versión…';
+
+  @override
+  String updateFailed(String error) {
+    return 'Error al actualizar: $error';
+  }
 }

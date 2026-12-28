@@ -1,5 +1,5 @@
+import '../app_version.dart';
 import '../printing/driver_factory.dart';
-import 'connection_manager.dart';
 import 'fs_api_client.dart';
 import 'print_queue.dart';
 import 'settings_repository.dart';
@@ -42,7 +42,7 @@ Future<void> runHeadlessPull() async {
 
       final jobs = await api.fetchPendingTickets(printerId);
       for (final job in jobs) {
-        if (job.appVersion > ConnectionManager.supportedAppVersion) {
+        if (isNewerVersion(job.appVersion, appVersion)) {
           continue;
         }
         await queue.process(job);

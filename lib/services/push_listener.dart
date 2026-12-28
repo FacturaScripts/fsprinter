@@ -19,7 +19,7 @@ Future<void> fsprinterBackgroundMessageHandler(RemoteMessage message) async {
 /// Despertador push (FCM) para Android/iOS.
 ///
 /// Registra el token del dispositivo en el relay para cada canal de los
-/// vínculos configurados (`POST /mc20printer/<canal>/register`) y dispara
+/// vínculos configurados (`POST /fsprinter/<canal>/register`) y dispara
 /// [onNudge] cuando llega un aviso con la app en primer plano. En segundo
 /// plano actúa [fsprinterBackgroundMessageHandler].
 ///
@@ -27,8 +27,10 @@ Future<void> fsprinterBackgroundMessageHandler(RemoteMessage message) async {
 /// GoogleService-Info.plist) queda deshabilitado sin romper nada: el
 /// WebSocket y el polling siguen funcionando.
 class PushListener {
+  /// El push solo existe en Android e iOS.
   static bool get isSupported => Platform.isAndroid || Platform.isIOS;
 
+  /// Se llama al llegar un aviso con la app en primer plano.
   final void Function() onNudge;
   final http.Client _client;
 
@@ -39,8 +41,11 @@ class PushListener {
   PushListener({required this.onNudge, http.Client? client})
       : _client = client ?? http.Client();
 
+  /// True si hay Firebase configurado y se obtuvo el token.
   bool get enabled => _enabled;
 
+  /// Pide permiso, obtiene el token y registra los avisos. No hace nada si la
+  /// plataforma no lo admite o Firebase no está configurado.
   Future<void> init() async {
     if (!isSupported) {
       return;

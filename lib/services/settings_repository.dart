@@ -11,11 +11,14 @@ import 'stores.dart';
 class SettingsRepository {
   static const _linksKey = 'links';
 
+  /// Almacén de la configuración.
   final KeyValueStore store;
+  /// Almacén de las API keys.
   final SecretStore secrets;
 
   const SettingsRepository({required this.store, required this.secrets});
 
+  /// Vínculos guardados, cada uno con su API key.
   Future<List<LinkConfig>> loadLinks() async {
     final raw = await store.getString(_linksKey);
     if (raw == null || raw.isEmpty) {
@@ -53,6 +56,7 @@ class SettingsRepository {
     await _persist(links);
   }
 
+  /// Borra el vínculo [id] y su API key.
   Future<void> deleteLink(String id) async {
     final links = await loadLinks();
     links.removeWhere((l) => l.id == id);

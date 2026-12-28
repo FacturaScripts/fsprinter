@@ -4,10 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Almacén clave-valor para la configuración no sensible.
 /// Se abstrae para poder usar una implementación en memoria en los tests.
 abstract class KeyValueStore {
+  /// Valor guardado en [key], o null.
   Future<String?> getString(String key);
 
+  /// Guarda [value] en [key].
   Future<void> setString(String key, String value);
 
+  /// Borra [key].
   Future<void> remove(String key);
 }
 
@@ -28,6 +31,7 @@ class PrefsStore implements KeyValueStore {
 
 /// Implementación en memoria para tests.
 class MemoryStore implements KeyValueStore {
+  /// Contenido del almacén.
   final Map<String, String> values = {};
 
   @override
@@ -44,13 +48,17 @@ class MemoryStore implements KeyValueStore {
 /// Almacén de secretos (API keys). Implementación real sobre el llavero
 /// del sistema mediante flutter_secure_storage.
 abstract class SecretStore {
+  /// Secreto guardado en [key], o null.
   Future<String?> read(String key);
 
+  /// Guarda el secreto [value] en [key].
   Future<void> write(String key, String value);
 
+  /// Borra el secreto de [key].
   Future<void> delete(String key);
 }
 
+/// Implementación real sobre el llavero del sistema (móvil).
 class SecureSecretStore implements SecretStore {
   static const _storage = FlutterSecureStorage();
 
@@ -73,6 +81,7 @@ class SecureSecretStore implements SecretStore {
 /// guarda junto al resto de la configuración, protegida por los permisos del
 /// usuario del sistema operativo.
 class KeyValueSecretStore implements SecretStore {
+  /// Almacén donde se guardan las claves.
   final KeyValueStore store;
 
   const KeyValueSecretStore(this.store);
@@ -89,6 +98,7 @@ class KeyValueSecretStore implements SecretStore {
 
 /// Implementación en memoria para tests.
 class MemorySecretStore implements SecretStore {
+  /// Contenido del almacén.
   final Map<String, String> values = {};
 
   @override

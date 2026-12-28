@@ -4,6 +4,7 @@ import '../models/printer_ref.dart';
 
 /// Error al enviar datos a una impresora.
 class PrinterException implements Exception {
+  /// Descripción del error.
   final String message;
 
   const PrinterException(this.message);
@@ -17,6 +18,7 @@ class PrinterException implements Exception {
 /// El cuerpo de los trabajos son bytes opacos (ESC/POS hoy, ZPL mañana):
 /// el driver no interpreta el contenido, solo lo entrega a la impresora.
 abstract class PrinterDriver {
+  /// Impresora a la que envía.
   PrinterRef get printer;
 
   /// Envía los bytes tal cual a la impresora. Lanza [PrinterException]
@@ -29,5 +31,6 @@ abstract class PrinterDriver {
 
 /// Descubrimiento de impresoras para un transporte concreto.
 abstract class PrinterDiscovery {
+  /// Impresoras que se pueden seleccionar.
   Future<List<PrinterRef>> discover();
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../app_version.dart';
 import '../models/link_config.dart';
 import '../models/link_status.dart';
 import '../printing/printer_driver.dart';
@@ -9,6 +10,7 @@ import 'print_queue.dart';
 import 'unconfirmed_store.dart';
 import 'ws_listener.dart';
 
+/// Crea el [WsListener] de un canal; los tests lo sustituyen.
 typedef WsListenerFactory = WsListener Function(
     String url, void Function() onNudge);
 
@@ -17,15 +19,15 @@ typedef WsListenerFactory = WsListener Function(
 /// impresión + heartbeat de actividad. Cada vínculo tiene su propio
 /// manager, sin estado compartido con los demás.
 class ConnectionManager {
-  /// Versión de protocolo de tickets que esta app sabe imprimir. Si un
-  /// ticket pide una versión superior no se imprime y se avisa en la UI.
-  static const supportedAppVersion = 2.0;
-
   static const _maxRecentJobs = 50;
 
+  /// Vínculo que atiende.
   final LinkConfig config;
+  /// Cliente de la instalación; [dispose] lo cierra.
   final FsApiClient api;
+  /// Se llama con cada cambio de estado.
   final void Function(LinkStatus status) onStatus;
+  /// Cada cuánto se informa de actividad a FacturaScripts.
   final Duration heartbeatInterval;
 
   final WsListenerFactory _wsFactory;
@@ -38,6 +40,11 @@ class ConnectionManager {
 
   LinkStatus _status = const LinkStatus();
   int? _printerId;
+
+  /// Tickets omitidos por exigir una app más reciente, para apuntarlos una
+  /// sola vez en el historial aunque vuelvan a aparecer en cada pull.
+  final Set<int> _skippedTickets = {};
+
   bool _pulling = false;
   bool _pendingPull = false;
   bool _disposed = false;
@@ -70,8 +77,11 @@ class ConnectionManager {
     }
   }
 
+  /// Estado actual del vínculo.
   LinkStatus get status => _status;
 
+  /// Conecta con el relay, hace el primer pull y arranca el sondeo y el
+  /// heartbeat.
   void start() {
     if (_disposed) {
       return;
@@ -84,6 +94,10 @@ class ConnectionManager {
     _ws = ws;
     _wsSub = ws.stateStream.listen((state) {
       _update(_status.copyWith(wsState: state));
+      if (state == WsState.connected) {
+        // Los avisos enviados con el socket caído se han perdido.
+        pullNow();
+      }
     });
     ws.connect();
 
@@ -100,6 +114,10 @@ class ConnectionManager {
       unawaited(_heartbeat());
     });
   }
+
+  /// Rehace la conexión con el relay, por si ha muerto en silencio (vuelta de
+  /// la suspensión, cambio de red). Al conectar se buscan los pendientes.
+  void reconnect() => _ws?.connect();
 
   /// Dispara un pull inmediato. Si ya hay uno en marcha se encola como
   /// máximo una repetición (colapsa ráfagas de avisos, como mc20printer).
@@ -142,14 +160,17 @@ class ConnectionManager {
           return;
         }
 
-        if (job.appVersion > supportedAppVersion) {
+        // No se marca como impreso: se reintentará tras actualizar la app.
+        if (isNewerVersion(job.appVersion, appVersion)) {
           _update(_status.copyWith(updateRequired: true));
-          _addJobLog(JobLogEntry(
-            ticketId: job.id,
-            time: DateTime.now(),
-            success: false,
-            message: 'Requiere una versión más reciente de fsprinter',
-          ));
+          if (_skippedTickets.add(job.id)) {
+            _addJobLog(JobLogEntry(
+              ticketId: job.id,
+              time: DateTime.now(),
+              success: false,
+              message: 'Requiere una versión más reciente de fsprinter',
+            ));
+          }
           continue;
         }
 
@@ -200,6 +221,8 @@ class ConnectionManager {
     onStatus(status);
   }
 
+  /// Detiene timers y WebSocket y cierra el cliente de la API. No espera al
+  /// pull que esté en marcha.
   Future<void> dispose() async {
     _disposed = true;
     _pollTimer?.cancel();

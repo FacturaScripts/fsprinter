@@ -302,6 +302,12 @@ abstract class AppLocalizations {
   /// **'Estado'**
   String get infoState;
 
+  /// No description provided for @infoChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Canal'**
+  String get infoChannel;
+
   /// No description provided for @infoPrinterId.
   ///
   /// In es, this message translates to:
@@ -578,6 +584,12 @@ abstract class AppLocalizations {
   /// **'Solo aviso instantáneo (WebSocket)'**
   String get pollingWsOnly;
 
+  /// No description provided for @pollingEvery15s.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada 15 segundos'**
+  String get pollingEvery15s;
+
   /// No description provided for @pollingEvery30s.
   ///
   /// In es, this message translates to:
@@ -787,6 +799,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar'**
   String get close;
+
+  /// No description provided for @versionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión'**
+  String get versionTitle;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una nueva versión disponible: {version}'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar'**
+  String get updateDownload;
+
+  /// No description provided for @updateRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get updateRetry;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargando actualización… {percent} %'**
+  String updateDownloading(int percent);
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In es, this message translates to:
+  /// **'Descarga completada. Abriendo el instalador y cerrando la app…'**
+  String get updateInstalling;
+
+  /// No description provided for @updateRestarting.
+  ///
+  /// In es, this message translates to:
+  /// **'Descarga completada. Reiniciando con la nueva versión…'**
+  String get updateRestarting;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al actualizar: {error}'**
+  String updateFailed(String error);
 }
 
 class _AppLocalizationsDelegate
