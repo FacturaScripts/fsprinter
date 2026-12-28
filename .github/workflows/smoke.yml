@@ -81,6 +81,7 @@ jobs:
             image: ubuntu:24.04
             install: >-
               apt-get update && apt-get install -y libgtk-3-0t64 libayatana-appindicator3-1 libsecret-1-0
+              libegl1 libgles2
               cups xvfb dbus-x11 imagemagick python3 ca-certificates &&
               install -m 755 dist/FSPrinter-linux.AppImage /usr/bin/fsprinter
     env:

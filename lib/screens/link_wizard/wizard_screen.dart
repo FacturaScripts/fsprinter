@@ -276,8 +276,11 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
               for (final transport in _transports)
                 ButtonSegment(
                   value: transport,
-                  label: Text(_transportLabel(l10n, transport),
-                      maxLines: 1, softWrap: false),
+                  // Se reduce si no cabe, en lugar de partir la palabra.
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(_transportLabel(l10n, transport)),
+                  ),
                   icon: Icon(_transportIcon(transport)),
                 ),
             ],
@@ -316,6 +319,8 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
             decoration: InputDecoration(labelText: l10n.printerPort),
             keyboardType: TextInputType.number,
           ),
+          const SizedBox(height: 12),
+          ..._buildNetworkSearch(l10n, devices),
         ] else ...[
           Row(
             children: [
@@ -377,6 +382,45 @@ class _WizardScreenState extends ConsumerState<WizardScreen> {
         ),
       ],
     );
+  }
+
+  /// Botón que busca impresoras en la red y lista de las encontradas; al
+  /// tocar una se rellenan su dirección y su puerto.
+  List<Widget> _buildNetworkSearch(
+      AppLocalizations l10n, List<PrinterRef> devices) {
+    return [
+      OutlinedButton.icon(
+        onPressed: _loadingDevices ? null : _loadDevices,
+        icon: _loadingDevices
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.search),
+        label: Text(
+            _loadingDevices ? l10n.searchingNetwork : l10n.searchNetwork),
+      ),
+      if (!_loadingDevices && _devices.containsKey(PrinterType.network))
+        if (devices.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.noNetworkPrinters),
+          )
+        else
+          for (final device in devices)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.print_outlined),
+              title: Text(device.address),
+              selected: device.address == _host.text.trim(),
+              onTap: () => setState(() {
+                _host.text = device.address;
+                _port.text = '${device.port}';
+                _printerResult = '';
+              }),
+            ),
+    ];
   }
 
   Widget _buildOptionsStep(AppLocalizations l10n) {

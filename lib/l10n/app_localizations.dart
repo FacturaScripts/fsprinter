@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpNetwork.
   ///
   /// In es, this message translates to:
-  /// **'Impresora de red (RAW/JetDirect, puerto 9100).'**
+  /// **'Impresora con conexión de red propia (cable o wifi). Las conectadas por USB a un ordenador se usan desde ese ordenador.'**
   String get helpNetwork;
 
   /// No description provided for @helpSpooler.
@@ -529,6 +529,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se han encontrado impresoras.'**
   String get noPrintersFound;
+
+  /// No description provided for @searchNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar impresoras en la red'**
+  String get searchNetwork;
+
+  /// No description provided for @searchingNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando en la red…'**
+  String get searchingNetwork;
+
+  /// No description provided for @noNetworkPrinters.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han encontrado impresoras en esta red. Comprueba que está encendida y en la misma red, o escribe su dirección IP.'**
+  String get noNetworkPrinters;
 
   /// No description provided for @check.
   ///

@@ -16,12 +16,16 @@ overrides:
       - libgtk-3-0
       - libayatana-appindicator3-1
       - libsecret-1-0
+      - libegl1
+      - libgles2
       - cups-client
   rpm:
     depends:
       - gtk3
       - libayatana-appindicator-gtk3
       - libsecret
+      - libglvnd-egl
+      - libglvnd-gles
       - cups-client
 
 contents:

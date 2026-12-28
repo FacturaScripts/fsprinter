@@ -34,4 +34,4 @@ Name: "{group}\FSPrinter"; Filename: "{app}\fsprinter.exe"
 Name: "{autodesktop}\FSPrinter"; Filename: "{app}\fsprinter.exe"
 
 [Run]
-Filename: "{app}\fsprinter.exe"; Description: "{cm:LaunchProgram,FSPrinter}"; Flags: nowait postinstall
+Filename: "{app}\fsprinter.exe"; Description: "{cm:LaunchProgram,FSPrinter}"; Flags: nowait postinstall skipifsilent

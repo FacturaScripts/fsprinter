@@ -218,7 +218,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transportUsb => 'USB';
 
   @override
-  String get helpNetwork => 'Network printer (RAW/JetDirect, port 9100).';
+  String get helpNetwork =>
+      'Printer with its own network connection (cable or Wi-Fi). Printers plugged into a computer via USB are used from that computer.';
 
   @override
   String get helpSpooler =>
@@ -245,6 +246,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPrintersFound => 'No printers found.';
+
+  @override
+  String get searchNetwork => 'Search for network printers';
+
+  @override
+  String get searchingNetwork => 'Searching the network…';
+
+  @override
+  String get noNetworkPrinters =>
+      'No printers found on this network. Check that it is on and on the same network, or type its IP address.';
 
   @override
   String get check => 'Check';

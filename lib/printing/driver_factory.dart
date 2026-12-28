@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../models/printer_ref.dart';
 import 'bluetooth_driver.dart';
+import 'network_printer_discovery.dart';
 import 'network_printer_driver.dart';
 import 'printer_driver.dart';
 import 'spooler_unix_driver.dart';
@@ -51,8 +52,8 @@ List<PrinterType> availableTransports() {
   ];
 }
 
-/// Descubre impresoras para un transporte con selección de dispositivo
-/// (spooler, bluetooth o usb). Para red se introduce la IP a mano.
+/// Descubre las impresoras de un transporte. En red busca en la subred local;
+/// las que estén en otra se añaden escribiendo su dirección.
 Future<List<PrinterRef>> discoverPrinters(PrinterType type) {
   switch (type) {
     case PrinterType.spooler:
@@ -68,7 +69,7 @@ Future<List<PrinterRef>> discoverPrinters(PrinterType type) {
     case PrinterType.usb:
       return const UsbDiscovery().discover();
     case PrinterType.network:
-      return Future.value(const []);
+      return const NetworkPrinterDiscovery().discover();
   }
 }
 
