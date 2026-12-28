@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FSPrinter
+Comment=Imprime tickets y etiquetas de FacturaScripts
+Exec=fsprinter
+Icon=fsprinter
+Categories=Office;
+Terminal=false

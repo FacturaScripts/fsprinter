@@ -1,0 +1,141 @@
+name: Build
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Tag de la release a compilar y publicar'
+        required: false
+        type: string
+
+env:
+  FLUTTER_VERSION: '3.44.9'
+
+jobs:
+  test:
+    name: Análisis y tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  build:
+    name: Build (${{ matrix.artifact }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: linux
+          - os: windows-latest
+            artifact: windows
+          - os: macos-latest
+            artifact: macos
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Compilar y empaquetar (Linux)
+        if: matrix.artifact == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev \
+            liblzma-dev libayatana-appindicator3-dev libsecret-1-dev libjsoncpp-dev
+          flutter build linux --release
+          packaging/linux/package.sh
+
+      - name: Compilar y empaquetar (Windows)
+        if: matrix.artifact == 'windows'
+        shell: pwsh
+        run: |
+          flutter build windows --release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          choco install innosetup -y --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          packaging/windows/package.ps1
+
+      - name: Compilar y empaquetar (macOS)
+        if: matrix.artifact == 'macos'
+        run: |
+          flutter build macos --release
+          packaging/macos/package.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: fsprinter-${{ matrix.artifact }}
+          path: dist/FSPrinter-*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.event_name == 'release' || inputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+
+      - name: Rellenar título/notas si faltan y adjuntar binarios
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+
+          # Rellenar el título si la release no tiene nombre
+          NAME=$(gh release view "$TAG" --json name --jq '.name // ""')
+          if [ -z "$NAME" ]; then
+            echo "La release no tiene título; se establece a $TAG"
+            gh release edit "$TAG" --title "$TAG"
+          fi
+
+          # Rellenar la descripción con notas generadas si está vacía
+          BODY=$(gh release view "$TAG" --json body --jq '.body // ""')
+          if [ -z "$BODY" ]; then
+            echo "La release no tiene descripción; se generan notas automáticas"
+            NOTES=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+              -f tag_name="$TAG" --jq '.body')
+            gh release edit "$TAG" --notes "$NOTES"
+          fi
+
+          # Adjuntar todos los binarios generados a la release
+          mapfile -t FILES < <(find artifacts -type f)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No se encontraron binarios en artifacts/" >&2
+            exit 1
+          fi
+          gh release upload "$TAG" "${FILES[@]}" --clobber
+
+          # Publicar la release si se creó como borrador (release.yml), ahora que
+          # ya tiene los binarios y los enlaces releases/latest/download funcionan
+          if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" = "true" ]; then
+            echo "Publicando la release $TAG"
+            gh release edit "$TAG" --draft=false
+          fi

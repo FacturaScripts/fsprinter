@@ -1,0 +1,37 @@
+# Paquetes deb y rpm. El nombre "fsprinter" es el que busca la app en dpkg y rpm
+# para saber con qué formato se instaló (lib/services/update_service.dart).
+name: fsprinter
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: misc
+maintainer: FacturaScripts <carlos@facturascripts.com>
+description: Servicio de impresión de tickets y etiquetas para FacturaScripts
+homepage: https://facturascripts.com/fsprinter
+license: LGPL-3.0
+
+overrides:
+  deb:
+    depends:
+      - libgtk-3-0
+      - libayatana-appindicator3-1
+      - libsecret-1-0
+      - cups-client
+  rpm:
+    depends:
+      - gtk3
+      - libayatana-appindicator-gtk3
+      - libsecret
+      - cups-client
+
+contents:
+  - src: build/linux/x64/release/bundle/
+    dst: /opt/FSPrinter
+    type: tree
+  - src: /opt/FSPrinter/fsprinter
+    dst: /usr/bin/fsprinter
+    type: symlink
+  - src: packaging/linux/fsprinter.desktop
+    dst: /usr/share/applications/fsprinter.desktop
+  - src: macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/fsprinter.png

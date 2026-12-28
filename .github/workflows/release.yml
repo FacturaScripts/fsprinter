@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    name: Crear release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Obtener versión de pubspec.yaml
+        id: ver
+        run: |
+          VERSION=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Se crea como borrador para que releases/latest (enlaces fijos de descarga
+      # y aviso de nueva versión de la app) no apunte a una release sin binarios;
+      # build.yml la publica cuando ya los tiene adjuntos.
+      #
+      # Fuera de main se marca como prerelease, que releases/latest ignora: así
+      # una versión de esta rama no se ofrece a quienes usan la app de Electron.
+      - name: Crear release en borrador con notas generadas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          PRERELEASE=()
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            PRERELEASE=(--prerelease)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "La release $TAG ya existe, se reutiliza."
+          else
+            gh release create "$TAG" --title "$TAG" --generate-notes \
+              --target "$GITHUB_SHA" --draft "${PRERELEASE[@]}"
+          fi
+
+  build:
+    name: Compilar y publicar
+    needs: create-release
+    uses: ./.github/workflows/build.yml
+    with:
+      tag: ${{ needs.create-release.outputs.tag }}
