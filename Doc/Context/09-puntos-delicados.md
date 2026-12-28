@@ -55,8 +55,12 @@ la del vínculo. Con varias impresoras en localhost las demás no coinciden (tam
 - **iPhone (iOS):** imprime por red con la app abierta.
 - **Windows y Linux (deb, rpm, AppImage):** `tool/smoke/smoke.py` en equipos de GitHub Actions, con impresoras
   simuladas. Falta una impresora física.
-- **Bluetooth, sin impresora real.** Hasta el 28/12/2026 los datos iban como `Uint8List`, que el plugin no reconoce: no
-  habría impreso en ningún móvil. Corregido y cubierto con el canal simulado (`test/bluetooth_driver_test.dart`).
+- **SUNMI V2s (Android 11), todo en uno con impresora:** imprime por Bluetooth clásico en su impresora integrada, que el
+  sistema ofrece como `InnerPrinter` si el Bluetooth está encendido. No hace falta el SDK de SUNMI. El aviso llega con la
+  app en segundo plano y con la pantalla apagada (probado enchufado y durante poco tiempo).
+- **Bluetooth.** Hasta el 28/12/2026 los datos iban como `Uint8List`, que el plugin no reconoce: no habría impreso en
+  ningún móvil. Corregido y cubierto con el canal simulado (`test/bluetooth_driver_test.dart`). Falta probar BLE (iOS y
+  macOS) con una impresora real.
 - **Sin probar:** USB directo en Android y etiquetas ZPL.
 
 ## Entorno de compilación
