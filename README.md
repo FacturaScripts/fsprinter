@@ -52,7 +52,8 @@ Sin impresora física, apunta un vínculo de red a `127.0.0.1:9100` con
 
 ### Notas por plataforma
 
-- **macOS**: App Sandbox desactivado (necesario para `lp`); distribución
+- **macOS**: requiere macOS 12.0 o posterior (Xcode 27 no compila para
+  versiones anteriores). App Sandbox desactivado (necesario para `lp`); distribución
   fuera de App Store.
 - **Linux**: requiere CUPS (`lp`/`lpstat`).
 - **Android**: el plugin `usb_serial` está vendorizado en
@@ -60,10 +61,11 @@ Sin impresora física, apunta un vínculo de red a `127.0.0.1:9100` con
 - **iOS**: deployment target 15.0 (lo exige Firebase). Firma en Xcode:
   abrir `ios/Runner.xcworkspace` → Signing & Capabilities.
 
-### Push FCM (opcional, para móvil)
+### Push FCM (móvil, todavía no operativo)
 
-Sin configurar Firebase todo funciona por WebSocket + polling. Para
-activar el push:
+Hoy el móvil funciona por WebSocket + polling. El relay de producción aún no
+admite el registro de tokens (`/fsprinter/<canal>/register`) y no hay proyecto
+Firebase. Cuando el relay lo admita, para activar el push:
 
 1. Crear un proyecto Firebase con apps Android e iOS con el bundle id
    `com.facturascripts.fsprinter`.
@@ -75,7 +77,22 @@ activar el push:
    `ai-server/firebase/service-account.json`, definir
    `FIREBASE_SERVICE_ACCOUNT_FILE` en el `.env` y redesplegar.
 
-## Protocolo (compatibilidad con mc20printer)
+## Versión y releases
+
+- La versión se cambia a la vez en `pubspec.yaml` y `lib/app_version.dart`.
+- El workflow manual **Release** crea la release y compila Linux, Windows y
+  macOS. Fuera de `main` queda como *prerelease*, para no ofrecerla a quienes
+  usan la app de Electron.
+- En escritorio la app avisa de versiones nuevas y las descarga.
+- Para compilar la release de macOS con Xcode 27 hace falta Flutter 3.44.9 o
+  posterior (con 3.44.4 falla `flutter build macos --release`).
+- Si macOS dice que la app está dañada:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/FSPrinter.app"
+```
+
+## Protocolo
 
 - API REST de FacturaScripts con cabecera `Token`:
   `GET/PUT /api/3/ticketprinteres` y `GET/PUT /api/3/ticketes`.
@@ -83,6 +100,7 @@ activar el push:
   `md5(url + ':' + apikey)`. Implementado en
   `lib/services/channel_calculator.dart` con tests que fijan los md5
   calculados con PHP (la misma función del plugin).
+- Relay: WebSocket en `wss://ai.factura.city/fsprinter/<canal>`.
 - El cuerpo de los tickets son bytes opacos: la app no interpreta ESC/POS,
   solo antepone `ESC @` si el vínculo lo tiene activado (desactivable para
   ZPL).

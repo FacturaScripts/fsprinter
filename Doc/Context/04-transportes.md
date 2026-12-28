@@ -1,0 +1,24 @@
+# Transportes por plataforma
+
+Cada transporte es un `PrinterDriver` que recibe bytes y no los interpreta (`lib/printing/`).
+
+| Transporte | Windows | macOS | Linux | Android | iOS | Archivo |
+|---|---|---|---|---|---|---|
+| Red TCP (9100) | sí | sí | sí | sí | sí | `network_printer_driver.dart` |
+| Sistema (spooler) | winspool | `lp -o raw` | `lp -o raw` | no | no | `spooler_windows_driver.dart`, `spooler_unix_driver.dart` |
+| Bluetooth | por el sistema | por el sistema | por el sistema | clásico | BLE | `bluetooth_driver.dart` |
+| USB directo | por el sistema | por el sistema | por el sistema | sí | no | `usb_android_driver.dart` |
+
+- **Windows**: FFI contra `winspool.drv` con tipo de dato `RAW`; sustituye al `RawPrint.exe` de Electron.
+- **CUPS**: fichero temporal por trabajo. Antes de enviar se mira `lpstat -p`; con la cola desactivada `lp` acepta el
+  trabajo sin error y no imprime.
+- **Bluetooth**: el plugin mantiene una sola conexión global; se conecta en cada trabajo y escribe en bloques de 512
+  bytes.
+- **USB**: la impresora se identifica como `vid:pid`, estable al reconectar. Usa `packages/usb_serial`
+  ([0004](Decisiones/0004-usb-serial-vendorizado.md)).
+- **Ticket de prueba** (`test_ticket.dart`): cabecera, Code128, QR y corte parcial. No pasa por la cola.
+
+## Al cambiarlo
+
+Un transporte nuevo se añade a `PrinterType`, `driverFor`, `availableTransports`, `discoverPrinters` y al asistente.
+Los drivers de Windows, Bluetooth y USB no tienen tests: solo se prueban con hardware.
