@@ -229,7 +229,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpBluetooth =>
-      'Impresoras térmicas Bluetooth emparejadas con este dispositivo.';
+      'Impresoras térmicas Bluetooth encendidas y cerca de este dispositivo. En Android, emparéjala antes en los ajustes.';
 
   @override
   String get helpUsb =>

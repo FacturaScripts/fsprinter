@@ -78,7 +78,7 @@
   "transportUsb": "USB",
   "helpNetwork": "Impresora con conexión de red propia (cable o wifi), o compartida en la red por un Mac o un Linux.",
   "helpSpooler": "Cualquier impresora instalada en este equipo (USB, red o Bluetooth ya configuradas).",
-  "helpBluetooth": "Impresoras térmicas Bluetooth emparejadas con este dispositivo.",
+  "helpBluetooth": "Impresoras térmicas Bluetooth encendidas y cerca de este dispositivo. En Android, emparéjala antes en los ajustes.",
   "helpUsb": "Impresoras conectadas por cable USB a este dispositivo.",
   "printerHost": "Dirección IP o host de la impresora",
   "printerPort": "Puerto",

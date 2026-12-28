@@ -50,7 +50,9 @@ la del vínculo. Con varias impresoras en localhost las demás no coinciden (tam
 - **iPhone (iOS):** imprime por red con la app abierta.
 - **Windows y Linux (deb, rpm, AppImage):** `tool/smoke/smoke.py` en equipos de GitHub Actions, con impresoras
   simuladas. Falta una impresora física.
-- **Sin probar:** Bluetooth, USB directo en Android y etiquetas ZPL.
+- **Bluetooth, sin impresora real.** Hasta el 28/12/2026 los datos iban como `Uint8List`, que el plugin no reconoce: no
+  habría impreso en ningún móvil. Corregido y cubierto con el canal simulado (`test/bluetooth_driver_test.dart`).
+- **Sin probar:** USB directo en Android y etiquetas ZPL.
 
 ## Entorno de compilación
 

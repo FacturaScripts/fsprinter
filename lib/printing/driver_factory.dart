@@ -28,11 +28,11 @@ PrinterDriver driverFor(PrinterRef printer) {
       throw const PrinterException(
           'El spooler del sistema solo está disponible en escritorio');
     case PrinterType.bluetooth:
-      if (Platform.isAndroid || Platform.isIOS) {
+      if (supportsBluetooth) {
         return BluetoothDriver(printer);
       }
       throw const PrinterException(
-          'En escritorio, usa la impresora Bluetooth ya instalada en el '
+          'En Windows y Linux, usa la impresora Bluetooth ya instalada en el '
           'sistema (transporte "Sistema")');
     case PrinterType.usb:
       if (Platform.isAndroid) {
@@ -51,7 +51,7 @@ List<PrinterType> availableTransports() {
   return [
     PrinterType.network,
     if (supportsSystemSpooler) PrinterType.spooler,
-    if (Platform.isAndroid || Platform.isIOS) PrinterType.bluetooth,
+    if (supportsBluetooth) PrinterType.bluetooth,
     if (Platform.isAndroid) PrinterType.usb,
   ];
 }
@@ -78,6 +78,11 @@ Future<List<PrinterRef>> discoverPrinters(PrinterType type) {
       return const SharedPrinterDiscovery().discover();
   }
 }
+
+/// ¿La app se conecta por sí misma a impresoras Bluetooth en esta plataforma?
+/// En Windows y Linux se usan las que ya estén instaladas en el sistema.
+bool get supportsBluetooth =>
+    Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
 
 /// ¿La plataforma actual tiene spooler de sistema utilizable?
 bool get supportsSystemSpooler =>

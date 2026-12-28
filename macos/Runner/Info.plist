@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>FS Printer usa Bluetooth para conectar con impresoras térmicas y enviarles los tickets.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>FS Printer se conecta a impresoras de tu red local para imprimir tickets y etiquetas.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>

@@ -8,8 +8,8 @@ import '../models/printer_ref.dart';
 import 'printer_driver.dart';
 
 /// Impresión por Bluetooth con print_bluetooth_thermal: Bluetooth clásico
-/// en Android y BLE en iOS. [PrinterRef.address] es la MAC (Android) o el
-/// identificador del dispositivo (iOS).
+/// en Android y BLE en iOS y macOS. [PrinterRef.address] es la MAC (Android) o
+/// el identificador que da el sistema (iOS y macOS), distinto en cada equipo.
 ///
 /// El plugin mantiene una única conexión Bluetooth global, así que la
 /// conexión se establece por trabajo. El mutex de la cola evita
@@ -19,6 +19,10 @@ class BluetoothDriver implements PrinterDriver {
   /// Tamaño de los bloques de escritura: las térmicas Bluetooth suelen
   /// perder datos con escrituras grandes de una sola vez.
   static const _chunkSize = 512;
+
+  /// Intentos y pausa del primer bloque mientras la impresora se prepara.
+  static const _readyAttempts = 20;
+  static const _readyDelay = Duration(milliseconds: 250);
 
   @override
   final PrinterRef printer;
@@ -34,8 +38,19 @@ class BluetoothDriver implements PrinterDriver {
         final end = (offset + _chunkSize < bytes.length)
             ? offset + _chunkSize
             : bytes.length;
-        final ok = await PrintBluetoothThermal.writeBytes(
-            bytes.sublist(offset, end));
+        // Tiene que ser una lista normal: un Uint8List viaja con otro tipo, el
+        // plugin no lo reconoce y en iOS ni siquiera responde.
+        final block = List<int>.of(bytes.getRange(offset, end));
+        var ok = await PrintBluetoothThermal.writeBytes(block);
+        // En BLE la conexión se da por hecha antes de descubrir por dónde se
+        // escribe. Hasta entonces se rechaza el bloque sin enviar nada, así que
+        // repetir el primero no duplica lo impreso.
+        if (offset == 0 && (Platform.isIOS || Platform.isMacOS)) {
+          for (var i = 1; !ok && i < _readyAttempts; i++) {
+            await Future<void>.delayed(_readyDelay);
+            ok = await PrintBluetoothThermal.writeBytes(block);
+          }
+        }
         if (!ok) {
           throw PrinterException(
               'Fallo escribiendo por Bluetooth en ${printer.address}');

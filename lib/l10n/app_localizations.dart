@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBluetooth.
   ///
   /// In es, this message translates to:
-  /// **'Impresoras térmicas Bluetooth emparejadas con este dispositivo.'**
+  /// **'Impresoras térmicas Bluetooth encendidas y cerca de este dispositivo. En Android, emparéjala antes en los ajustes.'**
   String get helpBluetooth;
 
   /// No description provided for @helpUsb.

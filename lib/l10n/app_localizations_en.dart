@@ -227,7 +227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBluetooth =>
-      'Thermal Bluetooth printers paired with this device.';
+      'Bluetooth thermal printers that are on and near this device. On Android, pair it first in the settings.';
 
   @override
   String get helpUsb => 'Printers connected to this device via USB cable.';

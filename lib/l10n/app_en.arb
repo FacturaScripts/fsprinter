@@ -70,7 +70,7 @@
   "transportUsb": "USB",
   "helpNetwork": "Printer with its own network connection (cable or Wi-Fi), or shared on the network by a Mac or Linux computer.",
   "helpSpooler": "Any printer installed on this computer (USB, network or Bluetooth already configured).",
-  "helpBluetooth": "Thermal Bluetooth printers paired with this device.",
+  "helpBluetooth": "Bluetooth thermal printers that are on and near this device. On Android, pair it first in the settings.",
   "helpUsb": "Printers connected to this device via USB cable.",
   "printerHost": "Printer IP address or host",
   "printerPort": "Port",

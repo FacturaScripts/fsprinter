@@ -25,7 +25,7 @@ múltiples vínculos instalación↔impresora en un mismo dispositivo.
 | Red TCP 9100 (RAW/JetDirect) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Compartida en la red por un Mac o Linux (IPP) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Spooler del sistema (impresoras instaladas) | ✅ (winspool) | ✅ (`lp`) | ✅ (`lp`, requiere CUPS) | — | — |
-| Bluetooth | vía spooler | vía spooler | vía spooler | ✅ clásico | ✅ BLE |
+| Bluetooth | vía spooler | ✅ BLE | vía spooler | ✅ clásico | ✅ BLE |
 | USB directo | vía spooler | vía spooler | vía spooler | ✅ | — |
 
 ## Segundo plano
