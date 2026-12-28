@@ -139,7 +139,8 @@ jobs:
             dnf install -y /tmp/antigua.rpm
             dnf install -y ./dist/FSPrinter-linux.rpm
           fi
-          test ! -e /opt/FSPrinter/resources
+          # el rpm antiguo no declara sus carpetas y las deja vacías: solo importan los archivos
+          test -z "$(find /opt/FSPrinter/resources -type f 2>/dev/null)"
           test -x /usr/bin/fsprinter
           export HOME=/root
           dbus-run-session -- xvfb-run -a -s '-screen 0 1920x1080x24' \
