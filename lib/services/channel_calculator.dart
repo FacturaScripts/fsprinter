@@ -14,10 +14,16 @@ import 'package:crypto/crypto.dart';
 /// Normalización: esquema y host en minúsculas, sin puertos por defecto
 /// (80/443), se conserva el path y se elimina la barra final.
 class ChannelCalculator {
+  /// Servidor del relay. Para probar con otro ai-server se compila con
+  /// `--dart-define=RELAY_HOST=<host>`; tiene que servir por https.
+  static const relayHost =
+      String.fromEnvironment('RELAY_HOST', defaultValue: 'ai.factura.city');
+
   /// Base HTTP del relay.
-  static const relayBaseUrl = 'https://ai.factura.city/fsprinter/';
+  static const relayBaseUrl = 'https://$relayHost/fsprinter/';
+
   /// Base WebSocket del relay.
-  static const relayWsBaseUrl = 'wss://ai.factura.city/fsprinter/';
+  static const relayWsBaseUrl = 'wss://$relayHost/fsprinter/';
 
   static const _localHosts = ['localhost', '127.0.0.1', '[::1]', '::1'];
 

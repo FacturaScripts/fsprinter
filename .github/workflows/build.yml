@@ -87,6 +87,8 @@ jobs:
           name: fsprinter-${{ matrix.artifact }}
           path: dist/FSPrinter-*
           if-no-files-found: error
+          # solo hacen falta hasta adjuntarlos a la release
+          retention-days: 1
 
   release:
     name: Publish release

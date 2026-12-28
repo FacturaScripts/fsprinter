@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "349907127356",
+    "project_id": "fsprinter-facturascripts",
+    "storage_bucket": "fsprinter-facturascripts.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:349907127356:android:e4cdb860376be4aa9cc739",
+        "android_client_info": {
+          "package_name": "com.facturascripts.fsprinter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDX6dVarkQu1zSpUvvfscZohoqs6fwmHa4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

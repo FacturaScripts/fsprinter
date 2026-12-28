@@ -1,0 +1,110 @@
+name: Probar instaladores
+
+# Compila los instaladores de escritorio, los instala en equipos limpios y
+# comprueba que la app imprime. No publica nada: los binarios se guardan un día.
+on:
+  push:
+    branches:
+      - fsprinter-flutter
+    paths-ignore:
+      - '**.md'
+      - 'Doc/**'
+      - 'android/**'
+      - 'ios/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: write
+
+  windows:
+    name: Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: fsprinter-windows
+          path: dist
+      - name: Instalar la app y una impresora de sistema
+        shell: pwsh
+        run: |
+          $setup = Start-Process dist/FSPrinter-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($setup.ExitCode) { throw "El instalador ha fallado: $($setup.ExitCode)" }
+          Set-Service Spooler -StartupType Manual
+          Start-Service Spooler
+          Add-PrinterDriver -Name 'Generic / Text Only'
+          Add-PrinterPort -Name smoke -PrinterHostAddress 127.0.0.1 -PortNumber 9101
+          Add-Printer -Name 'Tickets prueba' -DriverName 'Generic / Text Only' -PortName smoke
+      - name: Imprimir
+        shell: pwsh
+        run: python tool/smoke/smoke.py "$env:LOCALAPPDATA\Programs\FSPrinter\fsprinter.exe" 'Tickets prueba' "$pwd\captura-windows.png"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captura-windows
+          path: captura-windows.png
+          retention-days: 1
+
+  linux:
+    name: Linux (${{ matrix.format }})
+    needs: build
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - format: deb
+            image: ubuntu:24.04
+            install: >-
+              apt-get update && apt-get install -y ./dist/FSPrinter-linux.deb
+              cups xvfb dbus-x11 imagemagick python3 ca-certificates
+          - format: rpm
+            image: fedora:latest
+            install: >-
+              dnf install -y ./dist/FSPrinter-linux.rpm
+              cups xorg-x11-server-Xvfb dbus-x11 ImageMagick python3
+          - format: AppImage
+            image: ubuntu:24.04
+            install: >-
+              apt-get update && apt-get install -y libgtk-3-0t64 libayatana-appindicator3-1 libsecret-1-0
+              cups xvfb dbus-x11 imagemagick python3 ca-certificates &&
+              install -m 755 dist/FSPrinter-linux.AppImage /usr/bin/fsprinter
+    env:
+      # sin FUSE en el contenedor, el AppImage se extrae para ejecutarse
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: fsprinter-linux
+          path: dist
+      - name: Instalar la app
+        run: ${{ matrix.install }}
+      - name: Imprimir
+        run: |
+          /usr/sbin/cupsd
+          for i in 1 2 3 4 5 6 7 8 9 10; do lpstat -r | grep -q 'not running' || break; sleep 1; done
+          /usr/sbin/lpadmin -p tickets -E -v socket://127.0.0.1:9101 -m raw
+          export HOME=/root
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1920x1080x24' \
+            python3 tool/smoke/smoke.py /usr/bin/fsprinter tickets "$PWD/captura-${{ matrix.format }}.png"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captura-${{ matrix.format }}
+          path: captura-*.png
+          retention-days: 1
