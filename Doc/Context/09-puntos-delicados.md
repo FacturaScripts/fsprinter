@@ -4,25 +4,16 @@ Trampas, pendientes y límites a 28/12/2026.
 
 ## Pendiente: identidad oficial de la empresa
 
-El identificador `es.danielfg.fsprinter`, la firma y el proyecto Firebase son **provisionales**: se cambiarán por los de
-la empresa cuando Daniel los facilite (lo avisó el 28/12/2026). Hay que hacerlo **antes de publicar en las tiendas o
-repartir la app a clientes**: después, el identificador ya no se puede cambiar en la tienda y, para los móviles, sería
-otra app, sin sus vínculos.
+El identificador ya es el de la empresa, `com.facturascripts.fsprinter`
+([0011](Decisiones/0011-identificador-com-facturascripts-fsprinter.md)), y el proyecto Firebase
+`fsprinter-facturascripts` también. El certificado de Android está a nombre de FacturaScripts. Falta, **antes de publicar
+en las tiendas**:
 
-Qué hay que cambiar, a la vez:
-
-- **Identificador:** `android/app/build.gradle.kts` (`namespace` y `applicationId`), `AndroidManifest.xml` y
-  `lib/platform/android_service.dart` (`NOTIFICATION_ICON`), el paquete y la carpeta de `MainActivity.kt`,
-  `ios/Runner.xcodeproj/project.pbxproj`, `macos/Runner/Configs/AppInfo.xcconfig` y
-  `macos/Runner.xcodeproj/project.pbxproj`, `linux/CMakeLists.txt` y `tool/smoke/smoke.py`.
-- **Firma:** `DEVELOPMENT_TEAM` en el proyecto de iOS y, si la empresa usa otra clave de Android,
-  `android/key.properties` y la huella anotada en [06](06-actualizaciones-y-releases.md#firma-de-android).
-- **Firebase:** `android/app/google-services.json` e `ios/Runner/GoogleService-Info.plist` del proyecto nuevo, su clave
-  APNs, y su cuenta de servicio en ai-server. App y servidor deben usar el mismo proyecto o el push no llega.
-- **Documentación:** la decisión [0011](Decisiones/0011-identificador-es-danielfg-fsprinter.md), esta página y el
-  `README.md` de la raíz.
-
-Para no dejarse nada: `git grep -nE "danielfg|fsprinter-facturascripts|W2X39PQ549"`.
+- **Firma de Apple:** la cuenta de desarrollador de la empresa. El equipo no se versiona: se pone como
+  `DEVELOPMENT_TEAM = <equipo>` en `ios/Flutter/Signing.xcconfig`, que git ignora. No registrar
+  `com.facturascripts.fsprinter` con otra cuenta de Apple: el identificador queda reservado para la primera que lo usa.
+- **Push en iOS:** subir a Firebase la clave APNs de esa cuenta.
+- **Google Play:** publicar desde la cuenta de la empresa.
 
 ## Antes de publicar
 
@@ -52,8 +43,8 @@ próximo push.
 - Proyecto Firebase `fsprinter-facturascripts`, enlazado en Android (`google-services.json`) e iOS
   (`GoogleService-Info.plist`). Esos archivos identifican la app, no son secretos; la clave de la cuenta de servicio
   sí lo es y vive solo en ai-server (`firebase/service-account.json`, ignorado por git).
-- **Falta en producción:** la rama `fsprinter-flutter` de ai-server tiene `/fsprinter/<canal>/register` y el envío, sin
-  fusionar con `main`. Mientras, `ai.factura.city` responde 404 al registro y la app lo ignora.
+- **Servidor:** el registro (`/fsprinter/<canal>/register`) y el envío están en `main` de ai-server desde el 29/12/2026.
+  Hasta que se despliegue en `ai.factura.city` con la cuenta de servicio, el registro responde 404 y la app lo ignora.
 - **iOS sin push:** exige cuenta de pago de Apple (`aps-environment`, comentado en `ios/Runner/Runner.entitlements`,
   `507aadf`). Sin él, el iPhone deja de recibir avisos al salir de la app o bloquear la pantalla: FacturaScripts muestra
   un 503 y el ticket sale al volver a abrirla.

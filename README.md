@@ -61,18 +61,19 @@ Sin impresora física, apunta un vínculo de red a `127.0.0.1:9100` con
   `packages/usb_serial` (el publicado no compila con Gradle moderno). El APK
   que se entrega necesita `android/key.properties` con la clave de publicación;
   sin él se firma con la de depuración.
-- **iOS**: deployment target 15.0 (lo exige Firebase). Firma en Xcode:
-  abrir `ios/Runner.xcworkspace` → Signing & Capabilities.
+- **iOS**: deployment target 15.0 (lo exige Firebase). Para firmar,
+  crear `ios/Flutter/Signing.xcconfig` (ignorado por git) con
+  `DEVELOPMENT_TEAM = <equipo de Apple>`. No elegir el equipo en Xcode: lo
+  escribiría en el proyecto.
 
 ### Push FCM (móvil)
 
 Despierta la app cuando el sistema la ha congelado. El proyecto Firebase es
-`fsprinter-facturascripts` y ya está enlazado en Android e iOS. Es provisional,
-como el identificador de la app: ver `Doc/Context/09-puntos-delicados.md`.
+`fsprinter-facturascripts` y ya está enlazado en Android e iOS.
 
 - **Servidor**: ai-server necesita la cuenta de servicio en
   `firebase/service-account.json` y `FIREBASE_SERVICE_ACCOUNT_FILE` en su
-  `.env`. El soporte está en su rama `fsprinter-flutter`, sin desplegar.
+  `.env`. El soporte ya está en su rama `main`.
 - **iOS**: además hace falta una cuenta de pago de Apple y subir su clave APNs a
   Firebase.
 

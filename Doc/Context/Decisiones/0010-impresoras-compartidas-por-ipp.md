@@ -1,6 +1,6 @@
 # 0010. Imprimir en impresoras compartidas por un ordenador (IPP)
 
-- **Estado:** vigente (28 de diciembre de 2026, a petición de Daniel Fernández).
+- **Estado:** vigente (28 de diciembre de 2026).
 - **Contexto:** muchas impresoras térmicas están conectadas por USB a un ordenador. Un móvil no podía usarlas aunque el
   ordenador las compartiera, porque la app solo hablaba con impresoras con red propia (puerto 9100).
 - **Decisión:** cliente IPP propio y mínimo (`lib/printing/ipp_client.dart`) contra las colas de CUPS de macOS y Linux,

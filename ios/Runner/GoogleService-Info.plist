@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>es.danielfg.fsprinter</string>
+	<string>com.facturascripts.fsprinter</string>
 	<key>PROJECT_ID</key>
 	<string>fsprinter-facturascripts</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:349907127356:ios:4c5408f8ac50a8809cc739</string>
+	<string>1:349907127356:ios:73bd7908139002f69cc739</string>
 </dict>
 </plist>

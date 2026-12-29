@@ -2,7 +2,7 @@
 
 ## Cómo es hoy
 
-- **Originales** (`assets/icon/originales/`): las dos imágenes generadas con ChatGPT y elegidas por Daniel Fernández el
+- **Originales** (`assets/icon/originales/`): las dos imágenes generadas con ChatGPT y elegidas el
   28/12/2026, con fondo y transparente. Se guardan como referencia; ningún icono sale de ellas directamente.
 - **Maestro** (`assets/icon/fsprinter.svg`): el mismo dibujo en vectorial. El original traía manchas en los fondos y el
   símbolo de FacturaScripts algo distinto; en el maestro es el oficial, con sus colores (`#2970CA` y `#81B1E5`).
