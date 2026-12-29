@@ -4,14 +4,14 @@ Trampas, pendientes y límites a 28/12/2026.
 
 ## Pendiente: identidad oficial de la empresa
 
-El identificador ya es el de la empresa, `com.facturascripts.fsprinter`
-([0011](Decisiones/0011-identificador-com-facturascripts-fsprinter.md)), y el proyecto Firebase
+El identificador ya es el de la empresa, `city.factura.fsprinter`
+([0011](Decisiones/0011-identificador-city-factura-fsprinter.md)), y el proyecto Firebase
 `fsprinter-facturascripts` también. El certificado de Android está a nombre de FacturaScripts. Falta, **antes de publicar
 en las tiendas**:
 
 - **Firma de Apple:** la cuenta de desarrollador de la empresa. El equipo no se versiona: se pone como
   `DEVELOPMENT_TEAM = <equipo>` en `ios/Flutter/Signing.xcconfig`, que git ignora. No registrar
-  `com.facturascripts.fsprinter` con otra cuenta de Apple: el identificador queda reservado para la primera que lo usa.
+  `city.factura.fsprinter` con otra cuenta de Apple: el identificador queda reservado para la primera que lo usa.
 - **Push en iOS:** subir a Firebase la clave APNs de esa cuenta.
 - **Google Play:** publicar desde la cuenta de la empresa.
 

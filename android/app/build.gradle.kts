@@ -16,7 +16,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.facturascripts.fsprinter"
+    namespace = "city.factura.fsprinter"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -27,7 +27,7 @@ android {
 
     defaultConfig {
         // Identificador en Google Play: no se puede cambiar una vez publicada la app.
-        applicationId = "com.facturascripts.fsprinter"
+        applicationId = "city.factura.fsprinter"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
